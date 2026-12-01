@@ -1,0 +1,12 @@
+# Local SQLite database generated at runtime
+database/*.sqlite
+database/*.db
+
+# OS and editor metadata
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Environment overrides
+.env
