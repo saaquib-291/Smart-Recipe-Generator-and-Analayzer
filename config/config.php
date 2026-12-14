@@ -6,9 +6,9 @@
 
 declare(strict_types=1);
 
-define('APP_NAME', 'SmartChef SRG');
+define('APP_NAME', 'Smart Recipe Studio');
 define('APP_TAGLINE', 'Smart Recipe Generator & Analyzer');
-define('APP_VERSION', '1.0.0-phase1');
+define('APP_VERSION', '2.0.0');
 
 /**
  * Database Driver Mode:

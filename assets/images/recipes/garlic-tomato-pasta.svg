@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" width="400" height="280" role="img" aria-label="Garlic Tomato Pasta">
+  <rect width="400" height="280" fill="#FEF2F2"/>
+  <circle cx="200" cy="145" r="96" fill="#FCA5A5" opacity="0.35"/>
+  <circle cx="200" cy="145" r="72" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="4"/><path d="M152 137 Q178 117 204 137 T248 137" fill="none" stroke="#F59E0B" stroke-width="7" stroke-linecap="round"/><path d="M156 153 Q182 133 208 153 T244 153" fill="none" stroke="#F59E0B" stroke-width="7" stroke-linecap="round"/><circle cx="196" cy="141" r="16" fill="#DC2626" opacity="0.85"/><ellipse cx="210" cy="133" rx="9" ry="5" fill="#16A34A" transform="rotate(-25 210 133)"/>
+</svg>

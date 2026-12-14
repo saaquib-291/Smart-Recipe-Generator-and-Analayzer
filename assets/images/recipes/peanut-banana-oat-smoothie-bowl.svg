@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" width="400" height="280" role="img" aria-label="Peanut Banana Oat Smoothie Bowl">
+  <rect width="400" height="280" fill="#FDF4FF"/>
+  <circle cx="200" cy="145" r="96" fill="#F0ABFC" opacity="0.35"/>
+  <circle cx="200" cy="145" r="70" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="4"/><circle cx="200" cy="145" r="54" fill="#F0ABFC"/><circle cx="180" cy="135" r="12" fill="#FEF08A"/><circle cx="202" cy="129" r="12" fill="#FEF08A"/><circle cx="222" cy="137" r="12" fill="#FEF08A"/><path d="M168 159 Q200 171 232 159" fill="none" stroke="#92400E" stroke-width="5" stroke-linecap="round"/>
+</svg>

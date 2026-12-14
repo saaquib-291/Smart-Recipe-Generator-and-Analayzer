@@ -1,18 +1,16 @@
 <?php
 /**
- * Smart Recipe Generator Endpoint (Phase 2)
- * POST /api/generate.php  { ingredients: [...], diet, max_time, difficulty, only_ready }
- * GET  /api/generate.php?ingredients=egg,tomato,onion&diet=all&max_time=30
+ * Smart Ingredient-to-Recipe Matcher Endpoint
+ * POST /api/generate.php  { ingredients: [...], diet, max_time, difficulty, region }
+ * GET  /api/generate.php?ingredients=egg,tomato,onion&diet=all&max_time=30&region=all
  */
 
 declare(strict_types=1);
 
 require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../includes/security.php';
 require_once __DIR__ . '/../includes/recipe_helpers.php';
 
-/**
- * Check if a candidate ingredient (or normalized token) exists in the pantry set.
- */
 function pantryHasIngredient(string $target, array $pantrySet): bool
 {
     $normTarget = normalizeIngredientName($target);
@@ -20,7 +18,6 @@ function pantryHasIngredient(string $target, array $pantrySet): bool
         return true;
     }
 
-    // Partial word match for descriptive items like "chicken" -> "chicken breast"
     foreach (array_keys($pantrySet) as $pantryItem) {
         if (strlen($pantryItem) >= 3 && str_contains($normTarget, $pantryItem)) {
             return true;
@@ -34,10 +31,9 @@ try {
 
     $input = [];
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        $raw = file_get_contents('php://input');
-        $decoded = json_decode($raw ?: '{}', true);
-        if (is_array($decoded)) {
-            $input = $decoded;
+        $input = readJsonInput();
+        if (empty($input)) {
+            $input = $_POST;
         }
     } else {
         $input = $_GET;
@@ -70,37 +66,43 @@ try {
             'status' => 'ok',
             'pantry' => [],
             'count' => 0,
-            'summary' => ['ready' => 0, 'almost_ready' => 0, 'partial' => 0],
+            'summary' => ['full' => 0, 'partial' => 0],
             'matches' => [],
         ]);
     }
 
-    $diet = trim((string) ($input['diet'] ?? 'all'));
+    $diet = strtolower(trim((string) ($input['diet'] ?? 'all')));
     $difficulty = trim((string) ($input['difficulty'] ?? 'all'));
+    $region = trim((string) ($input['region'] ?? 'all'));
     $maxTime = (int) ($input['max_time'] ?? 0);
-    $onlyReady = filter_var($input['only_ready'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
     $where = [];
     $params = [];
 
-    if ($diet !== '' && strtolower($diet) !== 'all') {
-        $where[] = 'LOWER(dietary_tags) LIKE ?';
-        $params[] = '%' . strtolower($diet) . '%';
+    if ($diet !== '' && $diet !== 'all') {
+        $where[] = 'LOWER(r.diet_type) = ?';
+        $params[] = $diet;
     }
     if ($difficulty !== '' && strtolower($difficulty) !== 'all') {
-        $where[] = 'LOWER(difficulty) = ?';
+        $where[] = 'LOWER(r.difficulty) = ?';
         $params[] = strtolower($difficulty);
     }
+    if ($region !== '' && strtolower($region) !== 'all') {
+        $where[] = "LOWER(COALESCE(NULLIF(r.region, ''), r.cuisine)) = ?";
+        $params[] = strtolower($region);
+    }
     if ($maxTime > 0) {
-        $where[] = '(prep_time_min + cook_time_min) <= ?';
+        $where[] = '(r.prep_time_min + r.cook_time_min) <= ?';
         $params[] = $maxTime;
     }
 
-    $sql = 'SELECT * FROM recipes';
+    $sql = 'SELECT r.*, COUNT(f.id) AS fav_count
+            FROM recipes r
+            LEFT JOIN favorites f ON f.recipe_id = r.id';
     if (!empty($where)) {
         $sql .= ' WHERE ' . implode(' AND ', $where);
     }
-    $sql .= ' ORDER BY id ASC';
+    $sql .= ' GROUP BY r.id ORDER BY r.id ASC';
 
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);
@@ -110,119 +112,110 @@ try {
     $ingMap = fetchRecipeIngredientsMap($pdo, $ids);
 
     $matches = [];
-    $summary = ['ready' => 0, 'almost_ready' => 0, 'partial' => 0];
+    $summary = ['full' => 0, 'partial' => 0];
 
     foreach ($rows as $row) {
         $rid = (int) $row['id'];
-        $recipe = hydrateRecipeRow($row, $ingMap[$rid] ?? []);
+        $recipe = hydrateRecipeRow($row, $ingMap[$rid] ?? [], [], (int) ($row['fav_count'] ?? 0));
 
         $matchedRequired = [];
-        $matchedOptional = [];
+        $staplesIgnored = [];
         $substituteMatches = [];
         $missingRequired = [];
-        $missingOptional = [];
-        $requiredTotal = 0;
+        $nonStapleRequiredTotal = 0;
         $scoreSum = 0.0;
 
         foreach ($recipe['ingredients'] as $ing) {
             $isOptional = (bool) $ing['is_optional'];
-            if (!$isOptional) {
-                $requiredTotal++;
-            }
+            $isStaple = (bool) ($ing['is_staple'] ?? false);
 
-            if (pantryHasIngredient($ing['name'], $pantrySet)) {
-                if ($isOptional) {
-                    $matchedOptional[] = $ing['name'];
-                } else {
-                    $matchedRequired[] = $ing['name'];
-                    $scoreSum += 1.0;
-                }
+            // Common staples (salt, water, oil) do not count as missing
+            if ($isStaple) {
+                $staplesIgnored[] = $ing['name'];
                 continue;
             }
 
-            // Check if user's pantry contains a valid substitute for this ingredient
+            if ($isOptional) {
+                continue;
+            }
+
+            $nonStapleRequiredTotal++;
+
+            if (pantryHasIngredient($ing['name'], $pantrySet)) {
+                $matchedRequired[] = $ing['name'];
+                $scoreSum += 1.0;
+                continue;
+            }
+
             $matchedSub = null;
             foreach ($ing['substitutes'] as $sub) {
-                if (pantryHasIngredient($sub, $pantrySet)) {
-                    $matchedSub = $sub;
+                if (pantryHasIngredient((string) $sub, $pantrySet)) {
+                    $matchedSub = (string) $sub;
                     break;
                 }
             }
 
-            if ($matchedSub !== null && !$isOptional) {
+            if ($matchedSub !== null) {
                 $substituteMatches[] = [
                     'missing' => $ing['name'],
                     'use_instead' => $matchedSub,
                 ];
                 $scoreSum += 0.85;
-            } elseif ($isOptional) {
-                $missingOptional[] = $ing['name'];
             } else {
                 $missingRequired[] = [
                     'name' => $ing['name'],
                     'quantity' => $ing['quantity'],
                     'unit' => $ing['unit'],
-                    'substitutes' => $ing['substitutes'],
                 ];
             }
         }
 
-        // Skip recipes with zero overlap (neither exact nor substitute)
-        $anyOverlap = !empty($matchedRequired) || !empty($matchedOptional) || !empty($substituteMatches);
-        if (!$anyOverlap || $requiredTotal === 0) {
+        // Skip recipes where the user has none of the non-staple ingredients
+        if (empty($matchedRequired) && empty($substituteMatches)) {
+            continue;
+        }
+        if ($nonStapleRequiredTotal === 0) {
             continue;
         }
 
         $missingCount = count($missingRequired);
-        if ($onlyReady && $missingCount > 0) {
-            continue;
-        }
+        $isFullMatch = ($missingCount === 0);
+        $matchPercent = (int) min(100, round(($scoreSum / $nonStapleRequiredTotal) * 100));
 
-        $matchPercent = (int) min(100, round(($scoreSum / $requiredTotal) * 100));
-
-        if ($missingCount === 0 && empty($substituteMatches)) {
-            $status = 'Ready to cook';
-            $statusCode = 'ready';
-            $summary['ready']++;
-        } elseif ($missingCount === 0) {
-            $status = 'Ready with substitute';
-            $statusCode = 'ready';
-            $summary['ready']++;
-        } elseif ($missingCount === 1) {
-            $status = 'Missing 1 ingredient';
-            $statusCode = 'almost';
-            $summary['almost_ready']++;
+        if ($isFullMatch) {
+            $summary['full']++;
         } else {
-            $status = "Missing {$missingCount} ingredients";
-            $statusCode = 'partial';
             $summary['partial']++;
         }
 
-        $recipe['match'] = [
-            'percent' => $matchPercent,
-            'status' => $status,
-            'status_code' => $statusCode,
-            'required_total' => $requiredTotal,
+        $matches[] = [
+            'recipe' => $recipe,
+            'is_full_match' => $isFullMatch,
+            'match_percent' => $matchPercent,
             'matched_count' => count($matchedRequired),
-            'matched_ingredients' => array_values(array_unique(array_merge($matchedRequired, $matchedOptional))),
+            'required_count' => $nonStapleRequiredTotal,
+            'missing_count' => $missingCount,
+            'matched_ingredients' => $matchedRequired,
+            'staples_ignored' => $staplesIgnored,
             'substitute_matches' => $substituteMatches,
-            'missing_required' => $missingRequired,
-            'missing_optional' => $missingOptional,
+            'missing_ingredients' => $missingRequired,
         ];
-
-        $matches[] = $recipe;
     }
 
+    // Full matches first, then higher match percentage, then fewer missing, then popularity
     usort($matches, static function (array $a, array $b): int {
-        $cmp = $b['match']['percent'] <=> $a['match']['percent'];
-        if ($cmp !== 0) {
-            return $cmp;
+        if ($a['is_full_match'] !== $b['is_full_match']) {
+            return $a['is_full_match'] ? -1 : 1;
         }
-        $cmpMissing = count($a['match']['missing_required']) <=> count($b['match']['missing_required']);
-        if ($cmpMissing !== 0) {
-            return $cmpMissing;
+        if ($a['match_percent'] !== $b['match_percent']) {
+            return $b['match_percent'] <=> $a['match_percent'];
         }
-        return $a['total_time_min'] <=> $b['total_time_min'];
+        if ($a['missing_count'] !== $b['missing_count']) {
+            return $a['missing_count'] <=> $b['missing_count'];
+        }
+        $popA = $a['recipe']['views_count'] + ($a['recipe']['favorites_count'] * 5);
+        $popB = $b['recipe']['views_count'] + ($b['recipe']['favorites_count'] * 5);
+        return $popB <=> $popA;
     });
 
     jsonResponse([
@@ -233,5 +226,6 @@ try {
         'matches' => $matches,
     ]);
 } catch (Throwable $e) {
-    jsonResponse(['status' => 'error', 'message' => $e->getMessage()], 500);
+    logServerError($e, 'api/generate');
+    jsonResponse(['status' => 'error', 'message' => 'Unable to generate recipe matches.'], 500);
 }

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" width="400" height="280" role="img" aria-label="Classic Masala Omelette">
+  <rect width="400" height="280" fill="#FFF7ED"/>
+  <circle cx="200" cy="145" r="96" fill="#FDBA74" opacity="0.35"/>
+  <ellipse cx="200" cy="145" rx="86" ry="52" fill="#F59E0B" opacity="0.9"/><path d="M114 145 Q200 100 286 145 Q200 190 114 145 Z" fill="#FBBF24"/><circle cx="178" cy="139" r="5" fill="#DC2626"/><circle cx="216" cy="150" r="4" fill="#16A34A"/><circle cx="232" cy="137" r="4" fill="#DC2626"/>
+</svg>
