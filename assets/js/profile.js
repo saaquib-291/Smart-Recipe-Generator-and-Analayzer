@@ -6,7 +6,7 @@
  */
 
 (function () {
-    const { escapeHtml, fetchJson } = window.SRG;
+    const { escapeHtml, fetchJson, toast } = window.SRG;
 
     const profileForm = document.getElementById("profile-form");
     const profileStatus = document.getElementById("profile-status");
@@ -22,9 +22,11 @@
     let activeIdx = -1;
 
     function setFeedback(message, isError = false) {
-        if (!feedbackEl) return;
-        feedbackEl.textContent = message;
-        feedbackEl.style.color = isError ? "var(--danger)" : "var(--accent)";
+        if (feedbackEl) {
+            feedbackEl.textContent = message;
+            feedbackEl.style.color = isError ? "var(--danger)" : "var(--accent)";
+        }
+        toast(message, isError ? "error" : "success");
     }
 
     function renderSavedGroups(items) {
@@ -184,9 +186,11 @@
                 });
                 profileStatus.textContent = data.message || "Preferences saved.";
                 profileStatus.style.color = "var(--accent)";
+                toast(data.message || "Preferences saved.", "success");
             } catch (err) {
                 profileStatus.textContent = err.message;
                 profileStatus.style.color = "var(--danger)";
+                toast(err.message, "error");
             }
         });
     }

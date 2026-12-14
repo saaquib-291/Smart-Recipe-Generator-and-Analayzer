@@ -294,23 +294,11 @@ renderPageHead('Home', $currentUser, true);
             </p>
         </div>
 
-        <button type="button" class="mpt-cue" id="hero-scroll-cue" aria-label="Scroll to results" data-picon="down"></button>
-    </section>
-
-    <!-- Active Results -->
-    <section class="results-section" id="results-section" aria-labelledby="results-heading">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.95rem; flex-wrap:wrap; gap:0.5rem;">
-            <h2 id="results-heading">Recipes</h2>
-            <span class="muted-text" id="results-summary" aria-live="polite">Loading...</span>
-        </div>
-        <div id="results-grid" class="recipe-grid" aria-live="polite"></div>
-        <div id="load-more-wrap" style="text-align:center; margin-top:1.35rem;" hidden>
-            <button type="button" class="btn btn-secondary" id="load-more-btn">Load more recipes</button>
-        </div>
+        <button type="button" class="mpt-cue" id="hero-scroll-cue" aria-label="Scroll to world cuisines" data-picon="down"></button>
     </section>
 
     <!-- Compact Cuisines Showcase Below the Fold -->
-    <section class="discover-section" aria-labelledby="discover-heading">
+    <section class="discover-section" id="discover-section" aria-labelledby="discover-heading">
         <div class="total-banner">
             <div>
                 <h2 id="discover-heading">Explore World Cuisines</h2>

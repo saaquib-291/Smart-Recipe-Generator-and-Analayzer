@@ -6,7 +6,7 @@
  */
 
 (function () {
-    const { escapeHtml, fetchJson } = window.SRG;
+    const { escapeHtml, fetchJson, toast } = window.SRG;
 
     const app = document.getElementById("admin-app");
     if (!app) return;
@@ -23,8 +23,11 @@
     let ingredients = [];
 
     function setFeedback(msg, isError = false) {
-        feedback.textContent = msg;
-        feedback.style.color = isError ? "var(--danger)" : "var(--accent)";
+        if (feedback) {
+            feedback.textContent = msg;
+            feedback.style.color = isError ? "var(--danger)" : "var(--accent)";
+        }
+        toast(msg, isError ? "error" : "success");
     }
 
     function switchTab(name) {

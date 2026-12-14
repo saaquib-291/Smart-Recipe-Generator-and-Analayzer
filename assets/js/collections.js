@@ -3,7 +3,7 @@
  */
 
 (function () {
-    const { fetchJson } = window.SRG;
+    const { fetchJson, toast } = window.SRG;
     const app = document.getElementById("collections-app");
     if (!app) return;
 
@@ -32,8 +32,9 @@
                 });
                 grid.innerHTML = "";
                 showEmptyIfNeeded();
+                toast("Viewing history cleared.", "success");
             } catch (err) {
-                alert(err.message);
+                toast(err.message, "error");
             }
         });
     }
@@ -56,8 +57,9 @@
                 });
                 if (card) card.remove();
                 showEmptyIfNeeded();
+                toast(kind === "history" ? "Removed from history." : "Removed from favourites.", "info");
             } catch (err) {
-                alert(err.message);
+                toast(err.message, "error");
             }
         });
     }

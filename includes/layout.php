@@ -1,6 +1,6 @@
 <?php
 /**
- * Shared HTML Head, Theme Pre-loader, Mosaic Backdrop, Floating Chrome & Pixel Footer
+ * Shared HTML Head, Theme Pre-loader, Home-only Mosaic Backdrop, Floating Chrome, Toast Region & Pixel Footer
  */
 
 declare(strict_types=1);
@@ -36,34 +36,40 @@ function renderPageHead(string $title, ?array $currentUser = null, bool $isHomeP
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body class="<?= $isHomePage ? 'page-home' : 'page-inner' ?>">
+    <?php if ($isHomePage): ?>
     <div class="mosaic-backdrop" aria-hidden="true">
         <div class="mosaic-sky"></div>
         <div class="mosaic-tiles"></div>
         <div class="mosaic-grain"></div>
     </div>
+    <?php endif; ?>
     <?php
     require __DIR__ . '/floating_nav.php';
-    if ($flash !== null):
-        $type = in_array($flash['type'] ?? '', ['info', 'success', 'error', 'warning'], true)
-            ? $flash['type']
-            : 'info';
-        ?>
-    <div class="container flash-wrap" role="status" aria-live="polite">
-        <div class="flash-banner flash-<?= e($type) ?>">
-            <span><?= e((string) ($flash['message'] ?? '')) ?></span>
-            <button type="button" class="flash-close" aria-label="Dismiss notice" data-dismiss-flash>&times;</button>
-        </div>
-    </div>
-        <?php
-    endif;
+    ?>
+    <div
+        id="toast-region"
+        class="toast-region"
+        role="region"
+        aria-label="Notifications"
+        aria-live="polite"
+        <?php if ($flash !== null): ?>
+        data-initial-flash="<?= e(json_encode([
+            'type' => in_array($flash['type'] ?? '', ['info', 'success', 'error', 'warning'], true) ? $flash['type'] : 'info',
+            'message' => (string) ($flash['message'] ?? ''),
+        ], JSON_UNESCAPED_UNICODE)) ?>"
+        <?php endif; ?>
+    ></div>
+    <?php
 }
 
 function renderPageFoot(array $scripts = []): void
 {
     ?>
     <footer class="mpt-foot">
-        <div class="container">
+        <div class="mpt-foot-mark-wrap">
             <div class="mpt-foot-mark" data-pixel-lines="SmartRecipe" data-pixel-reveal="foot" aria-hidden="true"></div>
+        </div>
+        <div class="container">
             <div class="mpt-foot-row">
                 <span class="mpt-foot-brand">
                     <svg class="mpt-mark-sm" viewBox="0 0 34 34" aria-hidden="true" focusable="false">

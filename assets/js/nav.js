@@ -1,5 +1,5 @@
 /**
- * Floating navigation dropdown, back button, theme/accent switcher, flash dismissal, and CSRF helper.
+ * Floating navigation dropdown, back button, theme/accent switcher, toast notifications, and CSRF helper.
  */
 
 (function () {
@@ -30,7 +30,7 @@
         });
 
         document.addEventListener("click", function (e) {
-            if (!dropdown.hidden && !dropdown.contains(e.target) && e.target !== toggle) {
+            if (!dropdown.hidden && !dropdown.contains(e.target) && !toggle.contains(e.target)) {
                 closeDropdown();
             }
         });
@@ -59,13 +59,6 @@
             window.location.href = "index.php";
         });
     }
-
-    document.querySelectorAll("[data-dismiss-flash]").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-            const wrap = btn.closest(".flash-wrap");
-            if (wrap) wrap.remove();
-        });
-    });
 
     // Theme Mode (dark | light) & Accent (ember | ice)
     function syncThemeButtons() {
@@ -117,22 +110,96 @@
 
     syncThemeButtons();
 
-    window.SRG = window.SRG || {};
-    window.SRG.setThemeMode = setThemeMode;
-    window.SRG.setThemeAccent = setThemeAccent;
-
-    window.SRG.getCsrfToken = function () {
-        const meta = document.querySelector('meta[name="csrf-token"]');
-        return meta ? meta.getAttribute("content") || "" : "";
-    };
-
-    window.SRG.escapeHtml = function (value) {
+    function escapeHtml(value) {
         return String(value ?? "")
             .replace(/&/g, "&amp;")
             .replace(/</g, "&lt;")
             .replace(/>/g, "&gt;")
             .replace(/"/g, "&quot;")
             .replace(/'/g, "&#39;");
+    }
+
+    // Proper Toast Notification System
+    const toastRegion = document.getElementById("toast-region");
+    const TOAST_ICONS = {
+        success: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>',
+        error: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg>',
+        warning: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>',
+        info: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>',
+    };
+
+    function showToast(message, type = "info", duration = 4200) {
+        if (!toastRegion || !message) return null;
+        const cleanType = TOAST_ICONS[type] ? type : "info";
+
+        const toast = document.createElement("div");
+        toast.className = `toast-item toast-${cleanType}`;
+        toast.setAttribute("role", cleanType === "error" ? "alert" : "status");
+        toast.innerHTML = `
+            <span class="toast-icon">${TOAST_ICONS[cleanType]}</span>
+            <span class="toast-msg">${escapeHtml(message)}</span>
+            <button type="button" class="toast-close" aria-label="Dismiss notification">&times;</button>
+            <span class="toast-bar" aria-hidden="true"></span>
+        `;
+
+        const bar = toast.querySelector(".toast-bar");
+        const closeBtn = toast.querySelector(".toast-close");
+
+        let timer = null;
+        let dismissed = false;
+
+        function dismiss() {
+            if (dismissed) return;
+            dismissed = true;
+            if (timer) clearTimeout(timer);
+            toast.classList.add("is-leaving");
+            setTimeout(() => toast.remove(), 220);
+        }
+
+        closeBtn.addEventListener("click", dismiss);
+
+        if (duration > 0) {
+            if (bar) {
+                bar.style.animationDuration = `${duration}ms`;
+            }
+            timer = setTimeout(dismiss, duration);
+            toast.addEventListener("mouseenter", () => {
+                if (timer) clearTimeout(timer);
+                if (bar) bar.style.animationPlayState = "paused";
+            });
+            toast.addEventListener("mouseleave", () => {
+                if (dismissed) return;
+                if (bar) bar.style.animationPlayState = "running";
+                timer = setTimeout(dismiss, 1800);
+            });
+        }
+
+        // Keep max 4 visible toasts
+        while (toastRegion.children.length >= 4) {
+            toastRegion.firstElementChild.remove();
+        }
+        toastRegion.appendChild(toast);
+        return dismiss;
+    }
+
+    if (toastRegion && toastRegion.dataset.initialFlash) {
+        try {
+            const flash = JSON.parse(toastRegion.dataset.initialFlash);
+            if (flash && flash.message) {
+                showToast(flash.message, flash.type || "info", 5200);
+            }
+        } catch (_) {}
+    }
+
+    window.SRG = window.SRG || {};
+    window.SRG.setThemeMode = setThemeMode;
+    window.SRG.setThemeAccent = setThemeAccent;
+    window.SRG.escapeHtml = escapeHtml;
+    window.SRG.toast = showToast;
+
+    window.SRG.getCsrfToken = function () {
+        const meta = document.querySelector('meta[name="csrf-token"]');
+        return meta ? meta.getAttribute("content") || "" : "";
     };
 
     window.SRG.fetchJson = async function (url, options = {}) {

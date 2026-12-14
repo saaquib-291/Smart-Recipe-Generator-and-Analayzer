@@ -2,7 +2,8 @@
 
 | Path | Role |
 | --- | --- |
-| `index.php` | Home page with pixel headline, glass search/ingredient composer, and compact featured cuisines showcase |
+| `index.php` | Home page with WebGL mosaic sky, pixel headline, glass composer, and featured cuisines showcase |
+| `results.php` | Dedicated results page for dish search and intelligent pantry matches with parameter refinement |
 | `cuisines.php` | Dedicated World Cuisines directory with per-cuisine stats, diet breakdown, and dish explorer |
 | `recipe.php` | Recipe detail page with servings scaling, pantry check, timers, Cooking Mode, share, and similar dishes |
 | `login.php` | User sign-in page with CSRF protection |
@@ -40,7 +41,8 @@
 | `assets/css/style.css` | Pure CSS mobile-first stylesheet |
 | `assets/js/nav.js` | Floating navigation dropdown, back button, Dark/Light + Ember/Ice theme switcher, CSRF fetch wrapper |
 | `assets/js/mosaic-ui.js` | Inline SVG pixel-face headline renderer, card pointer sheen, and typing placeholder |
-| `assets/js/home.js` | Home page dual-mode controller, live dish suggestions, chip toggles, and featured cuisines |
+| `assets/js/home.js` | Home page composer routing, live dish suggestions, chip toggles, and featured cuisines |
+| `assets/js/results.js` | Dedicated results page search/ingredients controller with pagination and URL sync |
 | `assets/js/cuisines.js` | World Cuisines directory filter and per-cuisine dish explorer controller |
 | `assets/js/profile.js` | Profile preferences and ingredient autocomplete/category controller |
 | `assets/js/recipe.js` | Servings scaler, step timers, Cooking Mode, favourite toggle, and share controller |

@@ -9,7 +9,8 @@ A WebTech college project built with **HTML5**, **Pure CSS**, **Vanilla JavaScri
 - **Phase 4 (Complete - Redesign):** Multi-page redesign with floating navigation (no top navbar), authentication & CSRF security, user profile with categorized pantry autocomplete, dual-mode Home (dish search + saved-ingredient matching + regional popularity), interactive Recipe Page (servings scaling, step timers, Cooking Mode, share, similar dishes), History & Favourites, and protected Admin CRUD.
 
 ## Structure
-- `index.php` - Home page (pixel headline, glass search/ingredient composer, multi-parameter picker, and featured cuisines showcase)
+- `index.php` - Home page (WebGL mosaic sky, pixel headline, glass composer routing to `results.php`, and featured cuisines showcase)
+- `results.php` - Dedicated results page for dish search and intelligent pantry matching with live parameter refinement
 - `cuisines.php` - Dedicated World Cuisines directory page with per-cuisine stats, diet breakdown, and dish explorer
 - `recipe.php` - Recipe detail page (servings scaler, pantry comparison, step timers, Cooking Mode, favourites, share, similar dishes)
 - `login.php`, `register.php`, `logout.php` - Session-based authentication with CSRF protection

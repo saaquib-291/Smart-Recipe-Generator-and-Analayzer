@@ -7,7 +7,7 @@
  */
 
 (function () {
-    const { fetchJson } = window.SRG;
+    const { fetchJson, toast } = window.SRG;
 
     const appEl = document.getElementById("recipe-app");
     if (!appEl) return;
@@ -41,9 +41,11 @@
     const cookingTimerReset = document.getElementById("cooking-timer-reset");
 
     function setStatus(msg, isError = false) {
-        if (!actionStatus) return;
-        actionStatus.textContent = msg;
-        actionStatus.style.color = isError ? "var(--danger)" : "var(--accent)";
+        if (actionStatus) {
+            actionStatus.textContent = msg;
+            actionStatus.style.color = isError ? "var(--danger)" : "var(--accent)";
+        }
+        toast(msg, isError ? "error" : "success");
     }
 
     function formatQuantity(val) {

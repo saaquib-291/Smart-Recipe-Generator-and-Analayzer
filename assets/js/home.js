@@ -2,12 +2,12 @@
  * Home Page Controller:
  * - Dual mode composer (Search dish vs My ingredients)
  * - Quick time toggle chip & Parameters popover menu
- * - Smooth scroll to results on submit / chevron click
+ * - Submits cleanly to dedicated results.php with all parameters
  * - Compact 6-card Featured Cuisines showcase below the fold linking to cuisines.php
  */
 
 (function () {
-    const { escapeHtml, fetchJson } = window.SRG;
+    const { escapeHtml, fetchJson, toast } = window.SRG;
 
     const appEl = document.getElementById("home-app");
     if (!appEl) return;
@@ -24,7 +24,7 @@
     const filtersPopover = document.getElementById("filters-popover");
     const activeFiltersLabel = document.getElementById("active-filters-label");
     const heroScrollCue = document.getElementById("hero-scroll-cue");
-    const resultsSection = document.getElementById("results-section");
+    const discoverSection = document.getElementById("discover-section");
 
     const panelSearch = document.getElementById("panel-search");
     const panelIngredients = document.getElementById("panel-ingredients");
@@ -47,78 +47,12 @@
     const maxMissingWrap = document.getElementById("max-missing-wrap");
     const filterSort = document.getElementById("filter-sort");
 
-    const resultsHeading = document.getElementById("results-heading");
-    const resultsSummary = document.getElementById("results-summary");
-    const resultsGrid = document.getElementById("results-grid");
-    const loadMoreWrap = document.getElementById("load-more-wrap");
-    const loadMoreBtn = document.getElementById("load-more-btn");
-    const totalDishesBadge = document.getElementById("total-dishes-badge");
     const featuredCuisinesGrid = document.getElementById("featured-cuisines-grid");
 
     const selectedIngredients = new Set(savedIngredients.map((item) => item.name));
-    let searchDebounce = null;
     let suggestDebounce = null;
     let currentSuggestIdx = -1;
     let currentSuggestList = [];
-    let currentOffset = 0;
-    const PAGE_LIMIT = 12;
-
-    function dietClass(dietType) {
-        const d = String(dietType || "veg").toLowerCase();
-        if (d === "vegan") return "diet-vegan";
-        if (d === "egg") return "diet-egg";
-        if (d === "non-veg") return "diet-non-veg";
-        return "diet-veg";
-    }
-
-    function recipeCardHtml(recipe, matchMeta = null) {
-        const totalTime = Number(recipe.total_time_min || (Number(recipe.prep_time_min) + Number(recipe.cook_time_min)));
-        let matchBlock = "";
-        if (matchMeta) {
-            const reasons = Array.isArray(matchMeta.reasons) ? matchMeta.reasons.slice(0, 2).join(" · ") : "";
-            if (matchMeta.is_full_match) {
-                matchBlock = `<div class="match-banner full"><strong>Ready (${matchMeta.smart_score} score)</strong>${reasons ? `<div class="muted-text" style="color:inherit; margin-top:0.15rem;">${escapeHtml(reasons)}</div>` : ""}</div>`;
-            } else {
-                const missingNames = (matchMeta.missing_ingredients || []).map((m) => escapeHtml(m.name)).join(", ");
-                matchBlock = `<div class="match-banner partial"><strong>Missing (${matchMeta.missing_count}):</strong> ${missingNames}${reasons ? `<div class="muted-text" style="color:inherit; margin-top:0.15rem;">${escapeHtml(reasons)}</div>` : ""}</div>`;
-            }
-        }
-
-        const topTags = (recipe.dietary_tags || []).filter((t) => t !== recipe.diet_type).slice(0, 2);
-        const tagBadges = topTags.map((t) => `<span class="meta-tag">${escapeHtml(t)}</span>`).join("");
-
-        return `
-            <article class="recipe-card">
-                <a href="recipe.php?id=${recipe.id}" tabindex="-1">
-                    <img
-                        class="recipe-card-img"
-                        src="${escapeHtml(recipe.image_url || "https://www.themealdb.com/images/media/meals/wvqpwt1468339226.jpg")}"
-                        alt="${escapeHtml(recipe.title)}"
-                        loading="lazy"
-                    >
-                </a>
-                <div class="recipe-card-body">
-                    <div class="meta-row">
-                        <span class="meta-tag ${dietClass(recipe.diet_type)}">${escapeHtml(recipe.diet_type)}</span>
-                        <span class="meta-tag">${escapeHtml(recipe.region)}</span>
-                        <span class="meta-tag">${totalTime} min</span>
-                        <span class="meta-tag">${escapeHtml(recipe.difficulty)}</span>
-                        ${tagBadges}
-                    </div>
-                    <h3 class="recipe-card-title">
-                        <a href="recipe.php?id=${recipe.id}">${escapeHtml(recipe.title)}</a>
-                    </h3>
-                    <p class="muted-text">${escapeHtml(recipe.description)}</p>
-                    ${matchBlock}
-                </div>
-            </article>
-        `;
-    }
-
-    function setLoading(message = "Loading recipes...") {
-        resultsSummary.textContent = message;
-        resultsGrid.innerHTML = `<div class="state-box" style="grid-column:1/-1;"><span class="loading-pulse"></span>${escapeHtml(message)}</div>`;
-    }
 
     function getFilters() {
         return {
@@ -149,135 +83,46 @@
             activeFiltersLabel.textContent = count > 0 ? `Parameters (${count})` : "Parameters";
         }
         if (quickTimeChip) {
-            const is25 = f.max_time === "25";
-            quickTimeChip.setAttribute("aria-pressed", is25 ? "true" : "false");
+            quickTimeChip.setAttribute("aria-pressed", f.max_time === "25" ? "true" : "false");
         }
     }
 
-    async function runDishSearch(append = false) {
-        updateFilterBadge();
-        if (!append) {
-            currentOffset = 0;
-            setLoading("Searching dishes...");
+    function navigateToResults() {
+        if (currentMode === "ingredients") {
+            if (!isAuthenticated) {
+                window.location.href = "login.php?next=" + encodeURIComponent("index.php?mode=ingredients");
+                return;
+            }
+            if (selectedIngredients.size === 0) {
+                composerForm.setAttribute("data-nudge", "true");
+                setTimeout(() => composerForm.removeAttribute("data-nudge"), 500);
+                toast("Select at least one ingredient to find matching recipes.", "warning");
+                return;
+            }
         }
-        if (loadMoreWrap) loadMoreWrap.hidden = true;
 
-        const filters = getFilters();
-        const sortParam = filters.sort === "smart" ? "popular" : filters.sort;
+        const f = getFilters();
         const params = new URLSearchParams({
-            q: dishSearchInput ? dishSearchInput.value.trim() : "",
-            diet: filters.diet,
-            max_time: filters.max_time,
-            difficulty: filters.difficulty,
-            region: filters.region,
-            category: filters.category,
-            tag: filters.tag,
-            exclude_allergen: filters.exclude_allergen,
-            sort: sortParam,
-            limit: String(PAGE_LIMIT),
-            offset: String(currentOffset),
+            mode: currentMode,
+            diet: f.diet,
+            max_time: f.max_time,
+            difficulty: f.difficulty,
+            region: f.region,
+            category: f.category,
+            tag: f.tag,
+            exclude_allergen: f.exclude_allergen,
+            sort: f.sort,
         });
 
-        resultsHeading.textContent = "Matching Dishes";
-
-        try {
-            const data = await fetchJson(`api/recipes.php?${params.toString()}`);
-            const recipes = data.recipes || [];
-            const totalMatching = Number(data.total_matching ?? recipes.length);
-            if (totalDishesBadge && typeof data.total_dishes === "number") {
-                totalDishesBadge.textContent = `${data.total_dishes} dishes available`;
-            }
-
-            if (!append && recipes.length === 0) {
-                resultsSummary.textContent = "0 dishes found";
-                resultsGrid.innerHTML = `
-                    <div class="state-box" style="grid-column:1/-1;">
-                        No dishes match your search and parameters. Try loosening your diet, time, region, or tag filters.
-                    </div>
-                `;
-                return;
-            }
-
-            const html = recipes.map((r) => recipeCardHtml(r)).join("");
-            if (append) {
-                resultsGrid.insertAdjacentHTML("beforeend", html);
-            } else {
-                resultsGrid.innerHTML = html;
-            }
-
-            currentOffset += recipes.length;
-            resultsSummary.textContent = `Showing ${currentOffset} of ${totalMatching} matching ${totalMatching === 1 ? "dish" : "dishes"}`;
-            if (loadMoreWrap) {
-                loadMoreWrap.hidden = currentOffset >= totalMatching;
-            }
-        } catch (err) {
-            resultsSummary.textContent = "Error";
-            resultsGrid.innerHTML = `<div class="state-box" style="grid-column:1/-1;">${escapeHtml(err.message)}</div>`;
-        }
-    }
-
-    async function runIngredientSuggestions() {
-        updateFilterBadge();
-        resultsHeading.textContent = "Intelligent Picks From Your Ingredients";
-        if (loadMoreWrap) loadMoreWrap.hidden = true;
-
-        if (!isAuthenticated) {
-            resultsSummary.textContent = "Sign in required";
-            resultsGrid.innerHTML = "";
-            return;
+        if (currentMode === "search") {
+            const q = dishSearchInput ? dishSearchInput.value.trim() : "";
+            if (q) params.set("q", q);
+        } else {
+            params.set("ingredients", Array.from(selectedIngredients).join(","));
+            params.set("max_missing", f.max_missing);
         }
 
-        const picked = Array.from(selectedIngredients);
-        if (picked.length === 0) {
-            resultsSummary.textContent = "Select at least one ingredient";
-            resultsGrid.innerHTML = `
-                <div class="state-box" style="grid-column:1/-1;">
-                    No ingredients selected. Select chips above or click "Select all" to see matching recipes.
-                </div>
-            `;
-            return;
-        }
-
-        setLoading("Ranking best matches across parameters...");
-        const filters = getFilters();
-
-        try {
-            const data = await fetchJson("api/generate.php", {
-                method: "POST",
-                body: JSON.stringify({
-                    ingredients: picked,
-                    diet: filters.diet,
-                    max_time: Number(filters.max_time),
-                    difficulty: filters.difficulty,
-                    region: filters.region,
-                    category: filters.category,
-                    tag: filters.tag,
-                    exclude_allergen: filters.exclude_allergen,
-                    max_missing: Number(filters.max_missing),
-                    sort: filters.sort,
-                    limit: 36,
-                }),
-            });
-
-            const matches = data.matches || [];
-            if (matches.length === 0) {
-                resultsSummary.textContent = "0 matching dishes";
-                resultsGrid.innerHTML = `
-                    <div class="state-box" style="grid-column:1/-1;">
-                        No recipes match those selected ingredients and parameters. Try selecting more ingredients or adjusting filters.
-                    </div>
-                `;
-                return;
-            }
-
-            const fullCount = data.summary ? data.summary.full : 0;
-            const partialCount = data.summary ? data.summary.partial : 0;
-            resultsSummary.textContent = `${fullCount} full match · ${partialCount} partial match`;
-            resultsGrid.innerHTML = matches.map((m) => recipeCardHtml(m.recipe, m)).join("");
-        } catch (err) {
-            resultsSummary.textContent = "Error";
-            resultsGrid.innerHTML = `<div class="state-box" style="grid-column:1/-1;">${escapeHtml(err.message)}</div>`;
-        }
+        window.location.href = `results.php?${params.toString()}`;
     }
 
     function renderPantryChips() {
@@ -321,12 +166,8 @@
         panelIngredients.hidden = isSearch;
         if (maxMissingWrap) maxMissingWrap.hidden = isSearch;
 
-        if (isSearch) {
-            runDishSearch();
-        } else {
-            renderPantryChips();
-            runIngredientSuggestions();
-        }
+        updateFilterBadge();
+        if (!isSearch) renderPantryChips();
     }
 
     function hideDishSuggestions() {
@@ -381,14 +222,16 @@
             }
 
             featuredCuisinesGrid.innerHTML = cuisines
-                .map((c) => {
+                .map((c, idx) => {
                     const diets = [];
                     if (c.diet_counts.veg) diets.push(`${c.diet_counts.veg} veg`);
                     if (c.diet_counts.vegan) diets.push(`${c.diet_counts.vegan} vegan`);
                     if (c.diet_counts.egg) diets.push(`${c.diet_counts.egg} egg`);
                     if (c.diet_counts["non-veg"]) diets.push(`${c.diet_counts["non-veg"]} non-veg`);
+                    const num = String(idx + 1).padStart(2, "0");
                     return `
                         <article class="cuisine-card">
+                            <span class="mpt-feature-num" aria-hidden="true">${num}</span>
                             <a href="cuisines.php?region=${encodeURIComponent(c.name)}" tabindex="-1">
                                 <img class="recipe-card-img" src="${escapeHtml(c.image_url)}" alt="${escapeHtml(c.name)} cuisine" loading="lazy">
                             </a>
@@ -412,7 +255,6 @@
         }
     }
 
-    // Popover open/close
     function closeFiltersPopover() {
         if (!filtersPopover || !filtersMenuBtn) return;
         filtersPopover.hidden = true;
@@ -444,8 +286,7 @@
     if (quickTimeChip) {
         quickTimeChip.addEventListener("click", () => {
             filterTime.value = filterTime.value === "25" ? "0" : "25";
-            if (currentMode === "search") runDishSearch();
-            else runIngredientSuggestions();
+            updateFilterBadge();
         });
     }
 
@@ -453,37 +294,23 @@
         composerForm.addEventListener("submit", (e) => {
             e.preventDefault();
             hideDishSuggestions();
-            if (currentMode === "search") {
-                runDishSearch().then(() => {
-                    if (resultsSection) resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
-                });
-            } else {
-                runIngredientSuggestions().then(() => {
-                    if (resultsSection) resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
-                });
-            }
+            navigateToResults();
         });
     }
 
-    if (heroScrollCue && resultsSection) {
+    if (heroScrollCue && discoverSection) {
         heroScrollCue.addEventListener("click", () => {
-            resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+            discoverSection.scrollIntoView({ behavior: "smooth", block: "start" });
         });
     }
 
     tabSearch.addEventListener("click", () => switchMode("search"));
     tabIngredients.addEventListener("click", () => switchMode("ingredients"));
 
-    if (loadMoreBtn) {
-        loadMoreBtn.addEventListener("click", () => runDishSearch(true));
-    }
-
     if (dishSearchInput) {
         dishSearchInput.addEventListener("input", () => {
             clearTimeout(suggestDebounce);
-            clearTimeout(searchDebounce);
             suggestDebounce = setTimeout(() => fetchDishSuggestions(dishSearchInput.value), 160);
-            searchDebounce = setTimeout(() => runDishSearch(), 220);
         });
 
         dishSearchInput.addEventListener("keydown", (e) => {
@@ -527,7 +354,6 @@
                 selectedIngredients.add(name);
             }
             renderPantryChips();
-            runIngredientSuggestions();
         });
     }
 
@@ -535,7 +361,6 @@
         selectAllBtn.addEventListener("click", () => {
             savedIngredients.forEach((it) => selectedIngredients.add(it.name));
             renderPantryChips();
-            runIngredientSuggestions();
         });
     }
 
@@ -543,26 +368,17 @@
         clearChipsBtn.addEventListener("click", () => {
             selectedIngredients.clear();
             renderPantryChips();
-            runIngredientSuggestions();
         });
     }
 
     [filterDiet, filterTime, filterDifficulty, filterRegion, filterCategory, filterTag, filterAllergen, filterMaxMissing, filterSort].forEach((sel) => {
         if (!sel) return;
-        sel.addEventListener("change", () => {
-            if (currentMode === "search") {
-                runDishSearch();
-            } else {
-                runIngredientSuggestions();
-            }
-        });
+        sel.addEventListener("change", updateFilterBadge);
     });
 
+    updateFilterBadge();
     if (currentMode === "ingredients") {
         renderPantryChips();
-        runIngredientSuggestions();
-    } else {
-        runDishSearch();
     }
     loadFeaturedCuisines();
 })();
