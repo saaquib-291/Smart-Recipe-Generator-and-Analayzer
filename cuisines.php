@@ -27,9 +27,9 @@ renderPageHead('World Cuisines', $currentUser, false);
     data-initial-region="<?= e($selectedRegion) ?>"
     data-default-diet="<?= e($defaultDiet) ?>"
 >
-    <section class="hero-head" style="margin:0 auto 2rem;">
+    <section class="hero-head" style="margin:0 auto 2rem; padding-top:1.5rem;">
         <span class="kicker-tag">Culinary Atlas</span>
-        <h1 class="pixel-heading" data-pixel-lines="World Cuisines" data-pixel-size="sm">
+        <h1 class="pixel-heading" data-pixel-lines="World Cuisines">
             <span class="sr-only">World Cuisines</span>
         </h1>
         <p class="subtitle">
@@ -38,7 +38,8 @@ renderPageHead('World Cuisines', $currentUser, false);
     </section>
 
     <!-- Cuisine & Dish Filter Bar -->
-    <section class="card" aria-label="Cuisine directory filters" style="margin-bottom:1.75rem;">
+    <section class="mpt-composer" aria-label="Cuisine directory filters" style="margin:0 auto 2.25rem; width:min(920px, 100%);">
+        <span class="mpt-sheen" aria-hidden="true"></span>
         <div class="filters-grid">
             <div class="field">
                 <label for="cuisine-search">Find a cuisine</label>

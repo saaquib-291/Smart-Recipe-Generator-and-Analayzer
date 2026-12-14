@@ -1,6 +1,8 @@
 /**
  * Home Page Controller:
- * - Dual mode: Dish Search (with live suggestions & pagination) vs. Intelligent Ingredient Picker
+ * - Dual mode composer (Search dish vs My ingredients)
+ * - Quick time toggle chip & Parameters popover menu
+ * - Smooth scroll to results on submit / chevron click
  * - Compact 6-card Featured Cuisines showcase below the fold linking to cuisines.php
  */
 
@@ -14,8 +16,16 @@
     const savedIngredients = JSON.parse(appEl.getAttribute("data-saved-ingredients") || "[]");
     let currentMode = appEl.getAttribute("data-initial-mode") || "search";
 
+    const composerForm = document.getElementById("hero-composer-form");
     const tabSearch = document.getElementById("tab-search");
     const tabIngredients = document.getElementById("tab-ingredients");
+    const quickTimeChip = document.getElementById("quick-time-chip");
+    const filtersMenuBtn = document.getElementById("filters-menu-btn");
+    const filtersPopover = document.getElementById("filters-popover");
+    const activeFiltersLabel = document.getElementById("active-filters-label");
+    const heroScrollCue = document.getElementById("hero-scroll-cue");
+    const resultsSection = document.getElementById("results-section");
+
     const panelSearch = document.getElementById("panel-search");
     const panelIngredients = document.getElementById("panel-ingredients");
 
@@ -124,7 +134,28 @@
         };
     }
 
+    function updateFilterBadge() {
+        const f = getFilters();
+        let count = 0;
+        if (f.diet !== "all") count++;
+        if (f.max_time !== "0") count++;
+        if (f.difficulty !== "all") count++;
+        if (f.region !== "all") count++;
+        if (f.category !== "all") count++;
+        if (f.tag !== "all") count++;
+        if (f.exclude_allergen !== "none") count++;
+        if (f.max_missing !== "-1" && currentMode === "ingredients") count++;
+        if (activeFiltersLabel) {
+            activeFiltersLabel.textContent = count > 0 ? `Parameters (${count})` : "Parameters";
+        }
+        if (quickTimeChip) {
+            const is25 = f.max_time === "25";
+            quickTimeChip.setAttribute("aria-pressed", is25 ? "true" : "false");
+        }
+    }
+
     async function runDishSearch(append = false) {
+        updateFilterBadge();
         if (!append) {
             currentOffset = 0;
             setLoading("Searching dishes...");
@@ -186,6 +217,7 @@
     }
 
     async function runIngredientSuggestions() {
+        updateFilterBadge();
         resultsHeading.textContent = "Intelligent Picks From Your Ingredients";
         if (loadMoreWrap) loadMoreWrap.hidden = true;
 
@@ -280,10 +312,10 @@
         currentMode = mode;
         const isSearch = mode === "search";
 
-        tabSearch.classList.toggle("active", isSearch);
         tabSearch.setAttribute("aria-selected", isSearch ? "true" : "false");
-        tabIngredients.classList.toggle("active", !isSearch);
+        tabSearch.setAttribute("aria-checked", isSearch ? "true" : "false");
         tabIngredients.setAttribute("aria-selected", !isSearch ? "true" : "false");
+        tabIngredients.setAttribute("aria-checked", !isSearch ? "true" : "false");
 
         panelSearch.hidden = !isSearch;
         panelIngredients.hidden = isSearch;
@@ -378,6 +410,65 @@
         } catch (err) {
             featuredCuisinesGrid.innerHTML = `<div class="state-box" style="grid-column:1/-1;">${escapeHtml(err.message)}</div>`;
         }
+    }
+
+    // Popover open/close
+    function closeFiltersPopover() {
+        if (!filtersPopover || !filtersMenuBtn) return;
+        filtersPopover.hidden = true;
+        filtersMenuBtn.setAttribute("aria-expanded", "false");
+    }
+
+    if (filtersMenuBtn && filtersPopover) {
+        filtersMenuBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const open = filtersPopover.hidden;
+            filtersPopover.hidden = !open;
+            filtersMenuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        });
+
+        document.addEventListener("click", (e) => {
+            if (!filtersPopover.hidden && !filtersPopover.contains(e.target) && !filtersMenuBtn.contains(e.target)) {
+                closeFiltersPopover();
+            }
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && !filtersPopover.hidden) {
+                closeFiltersPopover();
+                filtersMenuBtn.focus();
+            }
+        });
+    }
+
+    if (quickTimeChip) {
+        quickTimeChip.addEventListener("click", () => {
+            filterTime.value = filterTime.value === "25" ? "0" : "25";
+            if (currentMode === "search") runDishSearch();
+            else runIngredientSuggestions();
+        });
+    }
+
+    if (composerForm) {
+        composerForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            hideDishSuggestions();
+            if (currentMode === "search") {
+                runDishSearch().then(() => {
+                    if (resultsSection) resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+                });
+            } else {
+                runIngredientSuggestions().then(() => {
+                    if (resultsSection) resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+                });
+            }
+        });
+    }
+
+    if (heroScrollCue && resultsSection) {
+        heroScrollCue.addEventListener("click", () => {
+            resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
     }
 
     tabSearch.addEventListener("click", () => switchMode("search"));
