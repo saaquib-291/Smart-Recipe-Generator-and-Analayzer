@@ -2,18 +2,21 @@
 
 | Path | Role |
 | --- | --- |
-| `index.php` | Home page with WebGL mosaic sky, pixel headline, glass composer, and featured cuisines showcase |
-| `results.php` | Dedicated results page for dish search and intelligent pantry matches with parameter refinement |
+| `README.md` | Project overview, feature phases, setup & PowerShell commands, and default admin credentials |
+| `docs/ARCHITECTURE.md` | Technical architecture, database fallback, API conventions, UI theme system, and verification workflow |
+| `docs/FILE_INVENTORY.md` | Repository tracked file inventory and module roles |
+| `index.php` | Home page with WebGL mosaic sky, rotating pixel headline (1-3 refreshes), glass composer routing to `results.php`, featured cuisines, and footer |
+| `results.php` | Dedicated results page for dish search and intelligent pantry matches with live refinement, pagination, and `#no-results-modal` |
 | `cuisines.php` | Dedicated World Cuisines directory with per-cuisine stats, diet breakdown, and dish explorer |
-| `recipe.php` | Recipe detail page with servings scaling, pantry check, timers, Cooking Mode, share, and similar dishes |
+| `recipe.php` | Sticky split-view recipe page with unboxed header, servings scaling, pantry check, step timers, Cooking Mode, share, and horizontal Similar Dishes rail |
 | `login.php` | User sign-in page with CSRF protection |
 | `register.php` | User registration page with password hashing and default diet preference |
 | `logout.php` | CSRF-protected POST logout handler |
-| `profile.php` | Authenticated profile page for name, diet preference, and categorized saved ingredients |
+| `profile.php` | Unboxed profile page for account diet preference and plain categorized saved ingredients with pantry suggestion action |
 | `history.php` | Authenticated recently viewed recipes page (newest first, remove one / clear all) |
 | `favourites.php` | Authenticated saved favourites page |
 | `admin.php` | Role-protected Admin CRUD interface for recipes, ingredients, and steps |
-| `config/config.php` | Application metadata and database environment overrides |
+| `config/config.php` | Application metadata and `SRG_DB_*` database environment overrides |
 | `config/db.php` | PDO connection manager (MySQL primary, SQLite fallback) and `jsonResponse()` |
 | `database/schema.sql` | Full MySQL schema |
 | `database/init.php` | Idempotent table creator, column migrator, seeder, and default admin initializer |
@@ -23,8 +26,8 @@
 | `includes/security.php` | Secure session starter, HTML escaping `e()`, CSRF helpers, flash messages, redirect sanitizer, error logging |
 | `includes/auth.php` | Current user loader, `loginUser()`, `logoutUser()`, `requireAuth()`, `requireAdmin()` |
 | `includes/recipe_helpers.php` | Ingredient normalization, staple check, recipe hydration, and step/favourite queries |
-| `includes/layout.php` | Shared HTML shell, CSRF meta tag, and flash banner renderer |
-| `includes/floating_nav.php` | Floating top-right profile dropdown and top-left Back/Home buttons (omitted on Home) |
+| `includes/layout.php` | Shared HTML shell, CSRF meta tag, toast region, and Home-only WebGL canvas/footer control |
+| `includes/floating_nav.php` | Sculpted top-right floating profile dropdown (with Dark/Light + Ember/Ice switchers) and top-left Back/Home buttons |
 | `api/auth.php` | JSON auth status and login/register/logout API |
 | `api/health.php` | System & database health endpoint |
 | `api/recipes.php` | Recipe search, live dish suggestions, filtering, and popular-by-region endpoint |
@@ -38,11 +41,11 @@
 | `api/history.php` | Authenticated viewing history list/remove/clear API |
 | `api/admin.php` | Admin-protected CRUD API for recipes, ingredients, and recipe steps |
 | `assets/favicon.svg` | Geometric pixel-style SVG application icon |
-| `assets/css/style.css` | Pure CSS mobile-first stylesheet |
-| `assets/js/nav.js` | Floating navigation dropdown, back button, Dark/Light + Ember/Ice theme switcher, CSRF fetch wrapper |
-| `assets/js/mosaic-ui.js` | Inline SVG pixel-face headline renderer, card pointer sheen, and typing placeholder |
+| `assets/css/style.css` | Pure CSS Mosaic Glass stylesheet with Dark/Light + Ember/Ice variables and theme-aware custom scrollbars |
+| `assets/js/nav.js` | Floating navigation dropdown, back button, theme/accent switcher, toast system, and CSRF fetch wrapper |
+| `assets/js/mosaic-ui.js` | WebGL GLSL mosaic sky, inline SVG pixel-face renderer & icons, card pointer sheen, and typing placeholder |
 | `assets/js/home.js` | Home page composer routing, live dish suggestions, chip toggles, and featured cuisines |
-| `assets/js/results.js` | Dedicated results page search/ingredients controller with pagination and URL sync |
+| `assets/js/results.js` | Dedicated results page search/ingredients controller with pagination, URL sync, and `#no-results-modal` |
 | `assets/js/cuisines.js` | World Cuisines directory filter and per-cuisine dish explorer controller |
 | `assets/js/profile.js` | Profile preferences and ingredient autocomplete/category controller |
 | `assets/js/recipe.js` | Servings scaler, step timers, Cooking Mode, favourite toggle, and share controller |

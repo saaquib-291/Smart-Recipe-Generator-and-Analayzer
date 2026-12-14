@@ -1,36 +1,110 @@
 # Smart Recipe Generator & Analyzer (SRG)
 
-A WebTech college project built with **HTML5**, **Pure CSS**, **Vanilla JavaScript**, and **PHP 8 (PDO)** with support for **MySQL** (XAMPP) and automatic **SQLite** fallback.
+**Smart Recipe Studio** is a WebTech college project built with **HTML5**, **Pure CSS**, **Vanilla JavaScript**, **WebGL**, and **PHP 8 (PDO)**, backed by **MySQL** (XAMPP) with automatic **SQLite** fallback (`database/srg.sqlite`) so it runs even when MySQL is offline.
 
-## Project Phases
-- **Phase 1 (Complete):** Project setup, MySQL/SQLite schema & seed data, PHP REST endpoints, and Recipe Catalog.
-- **Phase 2 (Complete):** Smart Pantry-to-Recipe Generator (`api/generate.php`) with ingredient normalization, substitute detection, and staple exclusions.
-- **Phase 3 (Complete):** Interactive Recipe & Nutrition Analyzer (`api/analyze.php`) supporting catalog and custom ingredient-line parsing.
-- **Phase 4 (Complete - Redesign):** Multi-page redesign with floating navigation (no top navbar), authentication & CSRF security, user profile with categorized pantry autocomplete, dual-mode Home (dish search + saved-ingredient matching + regional popularity), interactive Recipe Page (servings scaling, step timers, Cooking Mode, share, similar dishes), History & Favourites, and protected Admin CRUD.
+## Features & Project Phases
 
-## Structure
-- `index.php` - Home page (WebGL mosaic sky, pixel headline, glass composer routing to `results.php`, and featured cuisines showcase)
-- `results.php` - Dedicated results page for dish search and intelligent pantry matching with live parameter refinement
-- `cuisines.php` - Dedicated World Cuisines directory page with per-cuisine stats, diet breakdown, and dish explorer
-- `recipe.php` - Recipe detail page (servings scaler, pantry comparison, step timers, Cooking Mode, favourites, share, similar dishes)
-- `login.php`, `register.php`, `logout.php` - Session-based authentication with CSRF protection
-- `profile.php` - User name, default diet preference, and categorized pantry ingredients with alias-aware autocomplete
-- `history.php`, `favourites.php` - Recently viewed recipes (newest first) and saved favourites
-- `admin.php` - Admin-only CRUD for recipes, ingredients, and cooking steps
-- `api/` - PHP JSON endpoints (`auth.php`, `health.php`, `recipes.php`, `cuisines.php`, `ingredients.php`, `generate.php`, `analyze.php`, `profile.php`, `user_ingredients.php`, `favorites.php`, `history.php`, `admin.php`)
-- `includes/` - Security/CSRF (`security.php`), auth guards (`auth.php`), shared layout & floating nav with Dark/Light + Ember/Ice theme switcher (`layout.php`, `floating_nav.php`), and recipe helpers (`recipe_helpers.php`)
-- `database/` - MySQL schema (`schema.sql`), idempotent migrator & seeder (`init.php`), and seed data (`seed_data.php` + `catalog_200.json`, 210 recipes across 30 cuisines)
-- `execution/` - Deterministic catalog builder (`build_recipe_catalog.py`)
-- `assets/css/style.css` - Pure CSS Mosaic Glass design system supporting Dark/Light modes and Ember/Ice accents
-- `assets/js/` - Page controllers (`nav.js`, `mosaic-ui.js`, `home.js`, `cuisines.js`, `profile.js`, `recipe.js`, `collections.js`, `admin.js`)
+- **Phase 1 (Complete):** MySQL/SQLite schema, idempotent database bootstrap & seeding, PHP JSON API endpoints, and Recipe Catalog.
+- **Phase 2 (Complete):** Pantry-to-recipe matching engine (`api/generate.php`) with canonical ingredient normalization, alias deduplication, and automatic exclusion of common staples (`salt`, `water`, `oil`, `black pepper`).
+- **Phase 3 (Complete):** Recipe & nutrition analyzer (`api/analyze.php`) and expanded multi-cuisine dataset (`210` recipes across `30` culinary regions).
+- **Phase 4 (Complete - UI Redesign & Multi-Page Studio):**
+  - **Home (`index.php`):** Full-viewport WebGL mosaic sky, rotating pixel-face headline (switches randomly every 1-3 refreshes), borderless liquid-glass composer supporting Dish Search (live autocomplete) and Saved Ingredients matching with dietary/time/difficulty/cuisine/tag/allergen/sort filters, plus a featured cuisines showcase and full-width `SmartRecipe` footer.
+  - **Dedicated Results (`results.php`):** Paginated full/partial match results with URL-synced filter refinement and a compact rounded-square `#no-results-modal` popover when zero matches are found.
+  - **World Cuisines (`cuisines.php`):** Interactive directory of all 30 cuisines with search, diet quick-chips, parameter filters, and per-cuisine dish inspection.
+  - **Split Recipe View (`recipe.php`):** Sticky left dish photograph paired with scrolling right-column content (unboxed floating title/metadata header, boxed taxonomy/nutrition tags, pantry availability check with dynamic servings scaling, step timers, full-screen Cooking Mode, Favourites, Web Share/clipboard copy, and horizontally scrolling Similar Dishes rail).
+  - **Profile (`profile.php`):** Unboxed, page-native Account & Diet Preference form paired with Saved Ingredients (categorized alias-aware autocomplete and `Suggest recipes from my pantry` action).
+  - **History, Favourites & Admin (`history.php`, `favourites.php`, `admin.php`):** Recently viewed log (newest first, single/bulk clear), saved favourites, and role-protected Admin CRUD for recipes, ingredients, and steps.
+  - **Navigation, Themes & Polish:** No top navbar; sculpted top-right floating profile menu with Dark/Light mode and Ember/Ice accent switchers, contextual top-left Home/Back buttons on inner pages, toast notifications, and theme-matched custom scrollbars.
 
-## Running Locally (Windows / XAMPP)
+## Requirements
+
+- **PHP 8.0+** (tested on XAMPP PHP 8.0.30 with `pdo_mysql` and/or `pdo_sqlite` enabled)
+- **Optional:** MySQL / MariaDB (via XAMPP Control Panel). If MySQL is unreachable and `SRG_DB_DRIVER=auto`, the app automatically uses `database/srg.sqlite`.
+- **Optional:** Python 3 (only needed if regenerating `database/catalog_200.json` via `execution/build_recipe_catalog.py`).
+
+## Commands (Windows / PowerShell & XAMPP)
+
+Run all commands from the repository root directory:
+
+### 1. Start Local Development Server
 ```powershell
 C:\xampp\php\php.exe -S localhost:8000
 ```
-Open `http://localhost:8000` in your browser. If XAMPP MySQL is running, `srg_db` is created/migrated and seeded automatically; otherwise, the app falls back to `database/srg.sqlite`.
+If `php` is already on your system `PATH`:
+```powershell
+php -S localhost:8000
+```
+Open `http://localhost:8000` in your browser. Database tables, migrations, seed data (`210` recipes across `30` cuisines), and the default admin account bootstrap automatically on the first HTTP request via `database/init.php`.
+
+### 2. Health & Endpoint Smoke Checks
+With the PHP server running on `localhost:8000`:
+```powershell
+curl.exe http://localhost:8000/api/health.php
+```
+Or using PowerShell native cmdlets:
+```powershell
+Invoke-RestMethod http://localhost:8000/api/health.php
+```
+Expected JSON includes `"status": "ok"`, `"driver": "mysql"` (or `"sqlite"`), and seeded counts (`"recipes": 210`).
+
+### 3. PHP Syntax Lint Check
+Lint a single file:
+```powershell
+C:\xampp\php\php.exe -l index.php
+```
+Lint every PHP file in the repository:
+```powershell
+Get-ChildItem -Recurse -Filter *.php | ForEach-Object { C:\xampp\php\php.exe -l $_.FullName; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
+```
+
+### 4. Database Configuration (Environment Overrides)
+By default (`config/config.php`), `SRG_DB_DRIVER` is `auto` (tries MySQL at `127.0.0.1:3306` DB `srg_db`, user `root`, empty password; falls back to `database/srg.sqlite`). Override in your shell before starting PHP:
+
+```powershell
+# Force SQLite fallback mode
+$env:SRG_DB_DRIVER = "sqlite"
+C:\xampp\php\php.exe -S localhost:8000
+
+# Force XAMPP MySQL mode with custom settings
+$env:SRG_DB_DRIVER = "mysql"
+$env:SRG_DB_HOST = "127.0.0.1"
+$env:SRG_DB_PORT = "3306"
+$env:SRG_DB_NAME = "srg_db"
+$env:SRG_DB_USER = "root"
+$env:SRG_DB_PASS = ""
+C:\xampp\php\php.exe -S localhost:8000
+```
+
+To manually inspect or import the schema into phpMyAdmin / MySQL, import `database/schema.sql`.
+
+### 5. Rebuild Recipe Catalog (Optional)
+Regenerate `database/catalog_200.json` deterministically using Python:
+```powershell
+python execution/build_recipe_catalog.py
+```
+
+## Directory Structure
+
+- `index.php` - Home page (WebGL mosaic sky, rotating pixel headline, dual-mode glass composer routing to `results.php`, featured cuisines showcase, full-width footer)
+- `results.php` - Search & ingredient match results page with live filters, pagination, and `#no-results-modal`
+- `cuisines.php` - World Cuisines explorer across all 30 regions
+- `recipe.php` - Sticky split-view recipe page with servings scaling, pantry comparison, step timers, Cooking Mode, and horizontally scrolling Similar Dishes
+- `profile.php` - Unboxed account/diet preference settings and categorized pantry ingredients with alias-aware autocomplete
+- `login.php`, `register.php`, `logout.php` - Session-based authentication with `password_hash()` and CSRF validation
+- `history.php`, `favourites.php` - Recently viewed recipes and saved favourites
+- `admin.php` - Role-protected CRUD interface for recipes, ingredients, and steps
+- `api/` - JSON endpoints (`admin.php`, `analyze.php`, `auth.php`, `cuisines.php`, `favorites.php`, `generate.php`, `health.php`, `history.php`, `ingredients.php`, `profile.php`, `recipes.php`, `user_ingredients.php`)
+- `includes/` - Layout shell (`layout.php`), floating nav (`floating_nav.php`), auth guards (`auth.php`), CSRF & escaping (`security.php`), and recipe helpers (`recipe_helpers.php`)
+- `config/` - App metadata and env overrides (`config.php`), PDO connector and `jsonResponse()` (`db.php`)
+- `database/` - MySQL schema (`schema.sql`), idempotent initializer/seeder (`init.php`), seed catalog (`seed_data.php`, `catalog_200.json`)
+- `assets/css/style.css` - Pure CSS Mosaic Glass styles (Dark/Light + Ember/Ice tokens, custom scrollbars, responsive split layout)
+- `assets/js/` - Vanilla JS controllers (`nav.js`, `mosaic-ui.js`, `home.js`, `results.js`, `cuisines.js`, `profile.js`, `recipe.js`, `collections.js`, `admin.js`, legacy `app.js`)
+- `execution/` - Deterministic generator script (`build_recipe_catalog.py`)
+- `docs/` - Architecture notes and full file inventory (`ARCHITECTURE.md`, `FILE_INVENTORY.md`)
 
 ## Default Admin Account
-An initial admin account is seeded automatically if no admin exists (configurable via `SRG_ADMIN_EMAIL` and `SRG_ADMIN_PASS` environment variables):
-- Email: `admin@smartchef.local`
-- Password: `Admin@12345`
+
+An initial admin user is seeded automatically if no admin exists (configurable via `SRG_ADMIN_EMAIL` and `SRG_ADMIN_PASS` environment variables):
+
+- **Email:** `admin@smartchef.local`
+- **Password:** `Admin@12345`
