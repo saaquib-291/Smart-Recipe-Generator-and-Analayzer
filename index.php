@@ -46,7 +46,7 @@ $totalCuisines = count($regions);
 $totalCategories = count($categories);
 $totalIngredients = (int) $pdo->query('SELECT COUNT(*) FROM ingredients')->fetchColumn();
 $vegFriendlyCount = (int) $pdo->query("SELECT COUNT(*) FROM recipes WHERE diet_type IN ('veg', 'vegan')")->fetchColumn();
-$quickDishesCount = (int) $pdo->query('SELECT COUNT(*) FROM recipes WHERE total_time_min <= 30')->fetchColumn();
+$quickDishesCount = (int) $pdo->query('SELECT COUNT(*) FROM recipes WHERE (prep_time_min + cook_time_min) <= 30')->fetchColumn();
 $totalStepsCount = (int) $pdo->query('SELECT COUNT(*) FROM recipe_steps')->fetchColumn();
 $sampleDishTitles = $pdo->query(
     'SELECT title FROM recipes ORDER BY views_count DESC, id ASC LIMIT 8'
