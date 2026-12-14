@@ -91,8 +91,8 @@ renderPageHead('Admin Panel', $currentUser, false);
                 </div>
 
                 <div class="field">
-                    <label for="rec-image">Image Path / URL</label>
-                    <input type="text" id="rec-image" placeholder="assets/images/recipes/default.svg">
+                    <label for="rec-image">Image URL</label>
+                    <input type="text" id="rec-image" placeholder="https://www.themealdb.com/images/media/meals/...">
                 </div>
 
                 <div>

@@ -330,9 +330,11 @@ function migrateExistingSeededData(PDO $pdo): void
                 : ($seedMatch['region'] ?? (string) $row['cuisine']);
 
             $dietType = $seedMatch['diet_type'] ?? (trim((string) $row['diet_type']) !== '' ? (string) $row['diet_type'] : 'veg');
-            $imageUrl = trim((string) ($row['image_url'] ?? '')) !== ''
-                ? (string) $row['image_url']
-                : ($seedMatch['image_url'] ?? 'assets/images/recipes/default.svg');
+            $currentImg = trim((string) ($row['image_url'] ?? ''));
+            $isOldLocalSvg = str_starts_with($currentImg, 'assets/images/recipes/');
+            $imageUrl = ($currentImg !== '' && !$isOldLocalSvg)
+                ? $currentImg
+                : ($seedMatch['image_url'] ?? DEFAULT_RECIPE_IMAGE);
             $views = (int) $row['views_count'] > 0
                 ? (int) $row['views_count']
                 : (int) ($seedMatch['views_count'] ?? 0);

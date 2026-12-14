@@ -119,7 +119,7 @@ try {
             $servings = max(1, (int) ($input['servings'] ?? 2));
             $imageUrl = trim((string) ($input['image_url'] ?? ''));
             if ($imageUrl === '') {
-                $imageUrl = 'assets/images/recipes/default.svg';
+                $imageUrl = DEFAULT_RECIPE_IMAGE;
             }
 
             if (mb_strlen($title) < 2 || mb_strlen($title) > 150) {

@@ -70,7 +70,7 @@
                 <a href="recipe.php?id=${recipe.id}" tabindex="-1">
                     <img
                         class="recipe-card-img"
-                        src="${escapeHtml(recipe.image_url || "assets/images/recipes/default.svg")}"
+                        src="${escapeHtml(recipe.image_url || "https://www.themealdb.com/images/media/meals/wvqpwt1468339226.jpg")}"
                         alt="${escapeHtml(recipe.title)}"
                         loading="lazy"
                     >

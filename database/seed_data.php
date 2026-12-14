@@ -55,7 +55,7 @@ return [
             'difficulty' => 'Easy',
             'diet_type' => 'egg',
             'dietary_tags' => 'egg,high-protein,gluten-free',
-            'image_url' => 'assets/images/recipes/classic-masala-omelette.svg',
+            'image_url' => 'https://www.themealdb.com/images/media/meals/hqaejl1695738653.jpg',
             'image_emoji' => '',
             'views_count' => 84,
             'steps' => [
@@ -86,7 +86,7 @@ return [
             'difficulty' => 'Easy',
             'diet_type' => 'vegan',
             'dietary_tags' => 'vegan,dairy-free',
-            'image_url' => 'assets/images/recipes/garlic-tomato-pasta.svg',
+            'image_url' => 'https://www.themealdb.com/images/media/meals/ustsqw1468250014.jpg',
             'image_emoji' => '',
             'views_count' => 76,
             'steps' => [
@@ -119,7 +119,7 @@ return [
             'difficulty' => 'Medium',
             'diet_type' => 'veg',
             'dietary_tags' => 'veg,gluten-free,high-protein',
-            'image_url' => 'assets/images/recipes/palak-paneer-skillet.svg',
+            'image_url' => 'https://www.themealdb.com/images/media/meals/xxpqsy1511452222.jpg',
             'image_emoji' => '',
             'views_count' => 92,
             'steps' => [
@@ -154,7 +154,7 @@ return [
             'difficulty' => 'Easy',
             'diet_type' => 'vegan',
             'dietary_tags' => 'vegan,dairy-free',
-            'image_url' => 'assets/images/recipes/vegetable-fried-rice.svg',
+            'image_url' => 'https://www.themealdb.com/images/media/meals/wuyd2h1765655837.jpg',
             'image_emoji' => '',
             'views_count' => 68,
             'steps' => [
@@ -187,7 +187,7 @@ return [
             'difficulty' => 'Easy',
             'diet_type' => 'veg',
             'dietary_tags' => 'veg,gluten-free,high-protein',
-            'image_url' => 'assets/images/recipes/spiced-chickpea-bowl.svg',
+            'image_url' => 'https://www.themealdb.com/images/media/meals/yqwtvu1487426027.jpg',
             'image_emoji' => '',
             'views_count' => 54,
             'steps' => [
@@ -221,7 +221,7 @@ return [
             'difficulty' => 'Medium',
             'diet_type' => 'non-veg',
             'dietary_tags' => 'non-veg,gluten-free,dairy-free,high-protein',
-            'image_url' => 'assets/images/recipes/lemon-herb-grilled-chicken.svg',
+            'image_url' => 'https://www.themealdb.com/images/media/meals/4hzyvq1763792564.jpg',
             'image_emoji' => '',
             'views_count' => 79,
             'steps' => [
@@ -253,7 +253,7 @@ return [
             'difficulty' => 'Easy',
             'diet_type' => 'veg',
             'dietary_tags' => 'veg,high-fiber',
-            'image_url' => 'assets/images/recipes/peanut-banana-oat-smoothie-bowl.svg',
+            'image_url' => 'https://www.themealdb.com/images/media/meals/pjbaq11784731571.jpg',
             'image_emoji' => '',
             'views_count' => 47,
             'steps' => [
@@ -281,7 +281,7 @@ return [
             'difficulty' => 'Easy',
             'diet_type' => 'veg',
             'dietary_tags' => 'veg,quick',
-            'image_url' => 'assets/images/recipes/crispy-cheesy-garlic-toast.svg',
+            'image_url' => 'https://www.themealdb.com/images/media/meals/xutquv1505330523.jpg',
             'image_emoji' => '',
             'views_count' => 61,
             'steps' => [
@@ -309,7 +309,7 @@ return [
             'difficulty' => 'Easy',
             'diet_type' => 'vegan',
             'dietary_tags' => 'vegan,gluten-free,dairy-free',
-            'image_url' => 'assets/images/recipes/aloo-matar-style-potato-curry.svg',
+            'image_url' => 'https://www.themealdb.com/images/media/meals/1550441882.jpg',
             'image_emoji' => '',
             'views_count' => 63,
             'steps' => [
@@ -344,7 +344,7 @@ return [
             'difficulty' => 'Easy',
             'diet_type' => 'egg',
             'dietary_tags' => 'egg',
-            'image_url' => 'assets/images/recipes/fluffy-banana-pancakes.svg',
+            'image_url' => 'https://www.themealdb.com/images/media/meals/sywswr1511383814.jpg',
             'image_emoji' => '',
             'views_count' => 58,
             'steps' => [

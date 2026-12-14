@@ -58,7 +58,7 @@ try {
             'diet_type' => (string) $r['diet_type'],
             'difficulty' => (string) $r['difficulty'],
             'total_time_min' => (int) $r['prep_time_min'] + (int) $r['cook_time_min'],
-            'image_url' => (string) ($r['image_url'] ?: 'assets/images/recipes/default.svg'),
+            'image_url' => (string) ($r['image_url'] ?: DEFAULT_RECIPE_IMAGE),
         ], $stmt->fetchAll());
 
         jsonResponse(['status' => 'ok', 'suggestions' => $suggestions]);

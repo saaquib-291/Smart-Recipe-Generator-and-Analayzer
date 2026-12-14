@@ -223,7 +223,9 @@ function hydrateRecipeRow(array $row, array $ingredients, array $steps = [], int
 
     $imageUrl = trim((string) ($row['image_url'] ?? ''));
     if ($imageUrl === '') {
-        $imageUrl = 'assets/images/recipes/default.svg';
+        $imageUrl = defined('DEFAULT_RECIPE_IMAGE')
+            ? DEFAULT_RECIPE_IMAGE
+            : 'https://www.themealdb.com/images/media/meals/wvqpwt1468339226.jpg';
     }
 
     return [

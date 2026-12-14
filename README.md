@@ -20,7 +20,6 @@ A WebTech college project built with **HTML5**, **Pure CSS**, **Vanilla JavaScri
 - `database/` - MySQL schema (`schema.sql`), idempotent migrator & seeder (`init.php`), and seed data (`seed_data.php`)
 - `assets/css/style.css` - Mobile-first pure CSS stylesheet
 - `assets/js/` - Page controllers (`nav.js`, `home.js`, `profile.js`, `recipe.js`, `collections.js`, `admin.js`)
-- `assets/images/recipes/` - Local SVG dish images for seeded recipes and default fallback
 
 ## Running Locally (Windows / XAMPP)
 ```powershell

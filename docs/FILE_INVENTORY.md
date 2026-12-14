@@ -40,4 +40,3 @@
 | `assets/js/collections.js` | History and Favourites removal/clear controller |
 | `assets/js/admin.js` | Admin CRUD controller for recipes, ingredients, and steps |
 | `assets/js/app.js` | Legacy Phase 1-3 SPA controller (retained) |
-| `assets/images/recipes/*.svg` | Local SVG dish artwork for seeded recipes and `default.svg` fallback |
