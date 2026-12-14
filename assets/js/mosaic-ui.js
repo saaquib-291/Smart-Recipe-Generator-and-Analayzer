@@ -99,7 +99,7 @@
     // Palette key: '#' primary text ink, 'a' accent bright, 's' soft accent, 'd' muted ink, 'g' green, 'w' highlight
     const PIXEL_ARTS = {
         "dog-wag": {
-            scale: 5,
+            scale: 9,
             speed: "0.72s",
             frames: [
                 [
@@ -150,7 +150,7 @@
             ],
         },
         "heart-bowl": {
-            scale: 5,
+            scale: 9,
             speed: "1.1s",
             frames: [
                 [
@@ -184,7 +184,7 @@
             ],
         },
         "pantry-crate": {
-            scale: 5,
+            scale: 8,
             speed: "1.2s",
             frames: [
                 [
@@ -212,7 +212,7 @@
             ],
         },
         "pan-sizzle": {
-            scale: 5,
+            scale: 10,
             speed: "0.9s",
             frames: [
                 [
@@ -234,7 +234,7 @@
             ],
         },
         "empty-plate": {
-            scale: 5,
+            scale: 10,
             speed: "1.2s",
             frames: [
                 [
@@ -330,7 +330,8 @@
             const rows0 = spec.frames[0];
             const cols = Math.max(...rows0.map((r) => r.length));
             const rowsCount = rows0.length;
-            const px = spec.scale || 5;
+            const pxAttr = Number(el.getAttribute("data-pixel-scale"));
+            const px = pxAttr > 0 ? pxAttr : (spec.scale || 8);
 
             const svg = document.createElementNS(ns, "svg");
             svg.setAttribute("viewBox", `0 0 ${cols} ${rowsCount}`);

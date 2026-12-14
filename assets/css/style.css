@@ -2135,10 +2135,11 @@ html[data-theme="light"] .ingredient-check-item.missing-item {
 
 /* Animated SVG Pixel Art Scenes */
 .pixel-art-stage {
-    display: inline-flex;
+    display: flex;
+    width: fit-content;
     align-items: center;
     justify-content: center;
-    margin: 0 auto 0.85rem;
+    margin: 0 auto 1.1rem;
     color: var(--text);
 }
 
@@ -2148,9 +2149,11 @@ html[data-theme="light"] .ingredient-check-item.missing-item {
 
 .pixel-art-svg {
     display: block;
+    max-width: 100%;
+    height: auto;
     shape-rendering: crispEdges;
     overflow: visible;
-    filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.24));
+    filter: drop-shadow(0 6px 22px rgba(0, 0, 0, 0.28));
 }
 
 .px-cell-ink {
@@ -2359,15 +2362,15 @@ html[data-theme="light"] .cooking-overlay {
     color: var(--danger);
 }
 
-/* Loading, Empty & No Results States */
+/* Loading, Empty & No Results States (floating, unboxed) */
 .state-box {
-    padding: 2.25rem 1.5rem;
+    padding: 2.75rem 1.25rem;
     text-align: center;
-    background: var(--surface);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border: 1px dashed var(--border-strong);
-    border-radius: var(--radius);
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     color: var(--text-muted);
 }
 
