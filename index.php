@@ -2,7 +2,7 @@
 /**
  * Home Page
  * - No top header/navbar; floating profile menu in top right.
- * - First screen: Mode 1 (Search by dish name) & Mode 2 (Suggest from my ingredients) + shared filters.
+ * - First screen: Mode 1 (Search by dish name) & Mode 2 (Suggest from my ingredients) + multi-parameter filters.
  * - Below the fold: Total available dishes + Popular dishes by region.
  */
 
@@ -39,6 +39,9 @@ $totalDishes = (int) $pdo->query('SELECT COUNT(*) FROM recipes')->fetchColumn();
 $regions = $pdo->query(
     "SELECT DISTINCT COALESCE(NULLIF(region, ''), cuisine) AS reg FROM recipes ORDER BY reg ASC"
 )->fetchAll(PDO::FETCH_COLUMN);
+$categories = $pdo->query(
+    'SELECT DISTINCT category FROM recipes ORDER BY category ASC'
+)->fetchAll(PDO::FETCH_COLUMN);
 
 renderPageHead('Home', $currentUser, true);
 ?>
@@ -58,7 +61,7 @@ renderPageHead('Home', $currentUser, true);
     <section class="home-hero" aria-label="Find a recipe">
         <div class="hero-head">
             <h1>What are you cooking today?</h1>
-            <p class="subtitle">Search directly by dish name or match recipes against your saved kitchen ingredients.</p>
+            <p class="subtitle">Search across <?= (int) $totalDishes ?> global recipes by dish name or match intelligently against your kitchen ingredients.</p>
         </div>
 
         <div class="mode-tabs" role="tablist" aria-label="Recommendation mode">
@@ -90,11 +93,11 @@ renderPageHead('Home', $currentUser, true);
             <!-- Mode 1: Dish Search -->
             <div id="panel-search" role="tabpanel" aria-labelledby="tab-search" <?= $requestedMode !== 'search' ? 'hidden' : '' ?>>
                 <div class="field autocomplete-wrap">
-                    <label for="dish-search-input">Dish name</label>
+                    <label for="dish-search-input">Dish, cuisine, tag, or ingredient</label>
                     <input
                         type="search"
                         id="dish-search-input"
-                        placeholder="Type a dish name (e.g., Pasta, Omelette, Palak Paneer)..."
+                        placeholder="Search by dish, cuisine, tag, or ingredient (e.g., Pasta, Thai, high-protein, Paneer)..."
                         autocomplete="off"
                         role="combobox"
                         aria-expanded="false"
@@ -128,11 +131,11 @@ renderPageHead('Home', $currentUser, true);
                         </div>
                     </div>
                     <div class="chip-group" id="pantry-chips" style="margin-top:0.85rem;"></div>
-                    <p class="muted-text" style="margin-top:0.7rem;">Common staples (salt, water, oil) do not count as missing.</p>
+                    <p class="muted-text" style="margin-top:0.7rem;">Common staples (salt, water, oil, black pepper) do not count as missing.</p>
                 <?php endif; ?>
             </div>
 
-            <!-- Shared Filters -->
+            <!-- Primary Filters -->
             <div class="filters-grid" aria-label="Recipe filters">
                 <div class="field">
                     <label for="filter-diet">Diet</label>
@@ -152,6 +155,7 @@ renderPageHead('Home', $currentUser, true);
                         <option value="15">Under 15 min</option>
                         <option value="25">Under 25 min</option>
                         <option value="40">Under 40 min</option>
+                        <option value="60">Under 60 min</option>
                     </select>
                 </div>
 
@@ -166,15 +170,84 @@ renderPageHead('Home', $currentUser, true);
                 </div>
 
                 <div class="field">
-                    <label for="filter-region">Region</label>
+                    <label for="filter-region">Region / Cuisine</label>
                     <select id="filter-region">
-                        <option value="all">All regions</option>
+                        <option value="all">All regions (<?= count($regions) ?>)</option>
                         <?php foreach ($regions as $reg): ?>
                             <option value="<?= e($reg) ?>"><?= e($reg) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
             </div>
+
+            <!-- Intelligent Multi-Parameter Filters -->
+            <details class="more-filters">
+                <summary>More picker parameters (category, tags, allergens, sorting)</summary>
+                <div class="filters-grid" style="margin-top:0.85rem;">
+                    <div class="field">
+                        <label for="filter-category">Category / Meal</label>
+                        <select id="filter-category">
+                            <option value="all">All categories</option>
+                            <?php foreach ($categories as $cat): ?>
+                                <option value="<?= e($cat) ?>"><?= e($cat) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="filter-tag">Style / Dietary Tag</label>
+                        <select id="filter-tag">
+                            <option value="all">Any tag</option>
+                            <option value="high-protein">High-protein</option>
+                            <option value="quick">Quick</option>
+                            <option value="low-carb">Low-carb</option>
+                            <option value="gluten-free">Gluten-free</option>
+                            <option value="dairy-free">Dairy-free</option>
+                            <option value="spicy">Spicy</option>
+                            <option value="light">Light</option>
+                            <option value="comfort-food">Comfort food</option>
+                            <option value="sweet">Sweet</option>
+                            <option value="savory">Savory</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="filter-allergen">Exclude Allergen</label>
+                        <select id="filter-allergen">
+                            <option value="none">None</option>
+                            <option value="dairy">Dairy</option>
+                            <option value="gluten">Gluten</option>
+                            <option value="eggs">Eggs</option>
+                            <option value="peanuts">Peanuts</option>
+                            <option value="soy">Soy</option>
+                            <option value="fish">Fish</option>
+                            <option value="shellfish">Shellfish</option>
+                            <option value="tree-nuts">Tree nuts</option>
+                        </select>
+                    </div>
+
+                    <div class="field" id="max-missing-wrap" <?= $requestedMode !== 'ingredients' ? 'hidden' : '' ?>>
+                        <label for="filter-max-missing">Missing ingredients</label>
+                        <select id="filter-max-missing">
+                            <option value="-1">Any missing count</option>
+                            <option value="0">Ready to cook (0 missing)</option>
+                            <option value="1">Up to 1 missing</option>
+                            <option value="2">Up to 2 missing</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="filter-sort">Rank / Sort by</label>
+                        <select id="filter-sort">
+                            <option value="smart">Smart recommendation</option>
+                            <option value="popular">Most popular</option>
+                            <option value="quickest">Quickest first</option>
+                            <option value="high_protein">Highest protein</option>
+                            <option value="lowest_cal">Lowest calories</option>
+                        </select>
+                    </div>
+                </div>
+            </details>
         </div>
 
         <div>
@@ -183,6 +256,9 @@ renderPageHead('Home', $currentUser, true);
                 <span class="muted-text" id="results-summary" aria-live="polite">Loading...</span>
             </div>
             <div id="results-grid" class="recipe-grid" aria-live="polite"></div>
+            <div id="load-more-wrap" style="text-align:center; margin-top:1.25rem;" hidden>
+                <button type="button" class="btn btn-secondary" id="load-more-btn">Load more recipes</button>
+            </div>
         </div>
     </section>
 
@@ -191,7 +267,7 @@ renderPageHead('Home', $currentUser, true);
         <div class="total-banner">
             <div>
                 <h2 id="discover-heading">Popular Dishes by Region</h2>
-                <p class="subtitle">Ranked by views and community favourites.</p>
+                <p class="subtitle">Ranked by views and community favourites across <?= count($regions) ?> cuisines.</p>
             </div>
             <div class="meta-tag" id="total-dishes-badge"><?= (int) $totalDishes ?> dishes available</div>
         </div>

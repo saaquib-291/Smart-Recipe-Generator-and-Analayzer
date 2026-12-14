@@ -1,12 +1,12 @@
 <?php
 /**
  * Canonical seed dataset for Smart Recipe Generator & Analyzer.
- * Shared across SQLite and MySQL initialization.
+ * Combines core starter recipes with the 200-dish multi-cuisine catalog (database/catalog_200.json).
  */
 
 declare(strict_types=1);
 
-return [
+$core = [
     'ingredients' => [
         // [name, category, kcal/100g, protein/100g, carbs/100g, fat/100g, allergen, dietary_flag, substitutes, aliases, is_staple]
         ['Egg', 'Protein', 155, 13.0, 1.1, 11.0, 'eggs', 'egg', ['Flaxseed Egg', 'Silken Tofu', 'Chickpea Flour'], ['eggs', 'hen egg', 'whole egg'], false],
@@ -54,7 +54,7 @@ return [
             'servings' => 1,
             'difficulty' => 'Easy',
             'diet_type' => 'egg',
-            'dietary_tags' => 'egg,high-protein,gluten-free',
+            'dietary_tags' => 'egg,high-protein,gluten-free,quick,spicy,low-carb,savory',
             'image_url' => 'https://www.themealdb.com/images/media/meals/hqaejl1695738653.jpg',
             'image_emoji' => '',
             'views_count' => 84,
@@ -79,13 +79,13 @@ return [
             'description' => 'Vibrant Italian-style pasta tossed in sauteed garlic, fresh tomato sauce, and olive oil.',
             'cuisine' => 'Italian',
             'region' => 'Italian',
-            'category' => 'Dinner',
+            'category' => 'Pasta',
             'prep_time_min' => 10,
             'cook_time_min' => 15,
             'servings' => 2,
             'difficulty' => 'Easy',
             'diet_type' => 'vegan',
-            'dietary_tags' => 'vegan,dairy-free',
+            'dietary_tags' => 'vegan,dairy-free,quick,comfort-food,savory',
             'image_url' => 'https://www.themealdb.com/images/media/meals/ustsqw1468250014.jpg',
             'image_emoji' => '',
             'views_count' => 76,
@@ -118,7 +118,7 @@ return [
             'servings' => 2,
             'difficulty' => 'Medium',
             'diet_type' => 'veg',
-            'dietary_tags' => 'veg,gluten-free,high-protein',
+            'dietary_tags' => 'veg,gluten-free,high-protein,low-carb,spicy,comfort-food,savory',
             'image_url' => 'https://www.themealdb.com/images/media/meals/xxpqsy1511452222.jpg',
             'image_emoji' => '',
             'views_count' => 92,
@@ -145,15 +145,15 @@ return [
             'title' => 'Vegetable Fried Rice',
             'slug' => 'vegetable-fried-rice',
             'description' => 'Quick wok-tossed rice with carrots, bell peppers, garlic, and savory soy sauce.',
-            'cuisine' => 'Asian',
-            'region' => 'Asian',
-            'category' => 'Lunch',
+            'cuisine' => 'Chinese',
+            'region' => 'Chinese',
+            'category' => 'Dinner',
             'prep_time_min' => 10,
             'cook_time_min' => 10,
             'servings' => 2,
             'difficulty' => 'Easy',
             'diet_type' => 'vegan',
-            'dietary_tags' => 'vegan,dairy-free',
+            'dietary_tags' => 'vegan,dairy-free,quick,savory,comfort-food',
             'image_url' => 'https://www.themealdb.com/images/media/meals/wuyd2h1765655837.jpg',
             'image_emoji' => '',
             'views_count' => 68,
@@ -179,14 +179,14 @@ return [
             'slug' => 'spiced-chickpea-bowl',
             'description' => 'Protein-packed roasted chickpeas over rice with lemon-yogurt drizzle and fresh spinach.',
             'cuisine' => 'Mediterranean',
-            'region' => 'Mediterranean',
-            'category' => 'Lunch',
+            'region' => 'Greek',
+            'category' => 'Vegetarian',
             'prep_time_min' => 10,
             'cook_time_min' => 15,
             'servings' => 2,
             'difficulty' => 'Easy',
             'diet_type' => 'veg',
-            'dietary_tags' => 'veg,gluten-free,high-protein',
+            'dietary_tags' => 'veg,gluten-free,high-protein,quick,light,savory',
             'image_url' => 'https://www.themealdb.com/images/media/meals/yqwtvu1487426027.jpg',
             'image_emoji' => '',
             'views_count' => 54,
@@ -212,15 +212,15 @@ return [
             'title' => 'Lemon Herb Grilled Chicken',
             'slug' => 'lemon-herb-grilled-chicken',
             'description' => 'Juicy garlic-lemon marinated chicken breast served with sauteed spinach and potatoes.',
-            'cuisine' => 'Continental',
-            'region' => 'Continental',
-            'category' => 'Dinner',
+            'cuisine' => 'Spanish',
+            'region' => 'Spanish',
+            'category' => 'Chicken',
             'prep_time_min' => 15,
             'cook_time_min' => 15,
             'servings' => 2,
             'difficulty' => 'Medium',
             'diet_type' => 'non-veg',
-            'dietary_tags' => 'non-veg,gluten-free,dairy-free,high-protein',
+            'dietary_tags' => 'non-veg,gluten-free,dairy-free,high-protein,savory',
             'image_url' => 'https://www.themealdb.com/images/media/meals/4hzyvq1763792564.jpg',
             'image_emoji' => '',
             'views_count' => 79,
@@ -244,15 +244,15 @@ return [
             'title' => 'Peanut Banana Oat Smoothie Bowl',
             'slug' => 'peanut-banana-oat-smoothie-bowl',
             'description' => 'Energizing breakfast bowl blended with ripe bananas, oats, milk, and creamy peanut butter.',
-            'cuisine' => 'Global',
-            'region' => 'Global',
+            'cuisine' => 'American',
+            'region' => 'American',
             'category' => 'Breakfast',
             'prep_time_min' => 5,
             'cook_time_min' => 0,
             'servings' => 1,
             'difficulty' => 'Easy',
             'diet_type' => 'veg',
-            'dietary_tags' => 'veg,high-fiber',
+            'dietary_tags' => 'veg,high-fiber,quick,light,sweet',
             'image_url' => 'https://www.themealdb.com/images/media/meals/pjbaq11784731571.jpg',
             'image_emoji' => '',
             'views_count' => 47,
@@ -272,15 +272,15 @@ return [
             'title' => 'Crispy Cheesy Garlic Toast',
             'slug' => 'crispy-cheesy-garlic-toast',
             'description' => 'Golden toasted bread smothered in garlic butter and melted cheese.',
-            'cuisine' => 'Continental',
-            'region' => 'Continental',
-            'category' => 'Snack',
+            'cuisine' => 'French',
+            'region' => 'French',
+            'category' => 'Side',
             'prep_time_min' => 5,
             'cook_time_min' => 6,
             'servings' => 2,
             'difficulty' => 'Easy',
             'diet_type' => 'veg',
-            'dietary_tags' => 'veg,quick',
+            'dietary_tags' => 'veg,quick,comfort-food,savory',
             'image_url' => 'https://www.themealdb.com/images/media/meals/xutquv1505330523.jpg',
             'image_emoji' => '',
             'views_count' => 61,
@@ -302,13 +302,13 @@ return [
             'description' => 'Comforting spiced potato and tomato curry simmered with cumin, ginger, and turmeric.',
             'cuisine' => 'Indian',
             'region' => 'Indian',
-            'category' => 'Dinner',
+            'category' => 'Vegan',
             'prep_time_min' => 10,
             'cook_time_min' => 20,
             'servings' => 3,
             'difficulty' => 'Easy',
             'diet_type' => 'vegan',
-            'dietary_tags' => 'vegan,gluten-free,dairy-free',
+            'dietary_tags' => 'vegan,gluten-free,dairy-free,spicy,comfort-food,savory',
             'image_url' => 'https://www.themealdb.com/images/media/meals/1550441882.jpg',
             'image_emoji' => '',
             'views_count' => 63,
@@ -343,7 +343,7 @@ return [
             'servings' => 2,
             'difficulty' => 'Easy',
             'diet_type' => 'egg',
-            'dietary_tags' => 'egg',
+            'dietary_tags' => 'egg,quick,sweet,comfort-food',
             'image_url' => 'https://www.themealdb.com/images/media/meals/sywswr1511383814.jpg',
             'image_emoji' => '',
             'views_count' => 58,
@@ -362,3 +362,34 @@ return [
         ],
     ],
 ];
+
+$catalogFile = __DIR__ . '/catalog_200.json';
+if (is_file($catalogFile)) {
+    $extra = json_decode((string) file_get_contents($catalogFile), true);
+    if (is_array($extra)) {
+        $ingByLower = [];
+        foreach ($core['ingredients'] as $ing) {
+            $ingByLower[strtolower((string) $ing[0])] = true;
+        }
+        foreach ($extra['ingredients'] ?? [] as $ing) {
+            $key = strtolower((string) $ing[0]);
+            if (!isset($ingByLower[$key])) {
+                $core['ingredients'][] = $ing;
+                $ingByLower[$key] = true;
+            }
+        }
+
+        $recBySlug = [];
+        foreach ($core['recipes'] as $rec) {
+            $recBySlug[$rec['slug']] = true;
+        }
+        foreach ($extra['recipes'] ?? [] as $rec) {
+            if (!isset($recBySlug[$rec['slug']])) {
+                $core['recipes'][] = $rec;
+                $recBySlug[$rec['slug']] = true;
+            }
+        }
+    }
+}
+
+return $core;

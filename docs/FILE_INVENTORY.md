@@ -15,7 +15,9 @@
 | `config/db.php` | PDO connection manager (MySQL primary, SQLite fallback) and `jsonResponse()` |
 | `database/schema.sql` | Full MySQL schema |
 | `database/init.php` | Idempotent table creator, column migrator, seeder, and default admin initializer |
-| `database/seed_data.php` | Canonical seeded ingredients (with aliases/staples) and recipes (with region, diet_type, images, steps) |
+| `database/seed_data.php` | Canonical seeded ingredients (with aliases/staples) and recipes (merged with `catalog_200.json`) |
+| `database/catalog_200.json` | 200 normalized multi-cuisine recipes and 72 canonical ingredients |
+| `execution/build_recipe_catalog.py` | Deterministic catalog generator script for `database/catalog_200.json` |
 | `includes/security.php` | Secure session starter, HTML escaping `e()`, CSRF helpers, flash messages, redirect sanitizer, error logging |
 | `includes/auth.php` | Current user loader, `loginUser()`, `logoutUser()`, `requireAuth()`, `requireAdmin()` |
 | `includes/recipe_helpers.php` | Ingredient normalization, staple check, recipe hydration, and step/favourite queries |

@@ -159,7 +159,16 @@ function ensureDatabaseInitialized(PDO $pdo, string $driver): void
     if ($count === 0) {
         seedInitialData($pdo);
     } else {
-        migrateExistingSeededData($pdo);
+        $needsUpgrade = (int) $pdo->query("SELECT COUNT(*) FROM recipes WHERE region = '' OR image_url IS NULL OR image_url LIKE 'assets/images/recipes/%'")->fetchColumn() > 0
+            || (int) $pdo->query("SELECT COUNT(*) FROM ingredients WHERE aliases_json IS NULL")->fetchColumn() > 0;
+        if ($needsUpgrade) {
+            migrateExistingSeededData($pdo);
+        }
+
+        $recCount = (int) $pdo->query('SELECT COUNT(*) FROM recipes')->fetchColumn();
+        if ($recCount < 50 && is_file(__DIR__ . '/catalog_200.json')) {
+            migrateCatalogExpansion($pdo);
+        }
     }
 
     ensureDefaultAdmin($pdo);
@@ -353,6 +362,116 @@ function migrateExistingSeededData(PDO $pdo): void
                         $insertStep->execute([$rid, $idx + 1, (string) $text, null]);
                     }
                 }
+            }
+        }
+
+        $pdo->commit();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $e;
+    }
+}
+
+function migrateCatalogExpansion(PDO $pdo): void
+{
+    $seed = require __DIR__ . '/seed_data.php';
+
+    $pdo->beginTransaction();
+    try {
+        $ingredientIds = [];
+        foreach ($pdo->query('SELECT id, name FROM ingredients')->fetchAll() as $row) {
+            $ingredientIds[strtolower((string) $row['name'])] = (int) $row['id'];
+        }
+
+        $ingStmt = $pdo->prepare(
+            'INSERT INTO ingredients
+            (name, category, calories_per_100g, protein_per_100g, carbs_per_100g, fat_per_100g, allergen, dietary_flag, substitutes_json, aliases_json, is_staple)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+        );
+        foreach ($seed['ingredients'] as $item) {
+            [$name, $cat, $kcal, $protein, $carbs, $fat, $allergen, $dietFlag, $subs, $aliases, $isStaple] = $item;
+            $key = strtolower((string) $name);
+            if (!isset($ingredientIds[$key])) {
+                $ingStmt->execute([
+                    $name,
+                    $cat,
+                    $kcal,
+                    $protein,
+                    $carbs,
+                    $fat,
+                    $allergen,
+                    $dietFlag,
+                    json_encode($subs, JSON_UNESCAPED_UNICODE),
+                    json_encode($aliases, JSON_UNESCAPED_UNICODE),
+                    $isStaple ? 1 : 0,
+                ]);
+                $ingredientIds[$key] = (int) $pdo->lastInsertId();
+            }
+        }
+
+        $existingSlugs = [];
+        foreach ($pdo->query('SELECT slug FROM recipes')->fetchAll(PDO::FETCH_COLUMN) as $s) {
+            $existingSlugs[(string) $s] = true;
+        }
+
+        $recStmt = $pdo->prepare(
+            'INSERT INTO recipes
+            (title, slug, description, cuisine, region, category, prep_time_min, cook_time_min, servings, difficulty, diet_type, dietary_tags, instructions_json, image_url, image_emoji, views_count)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+        );
+        $riStmt = $pdo->prepare(
+            'INSERT INTO recipe_ingredients
+            (recipe_id, ingredient_id, quantity, unit, grams_approx, is_optional)
+            VALUES (?, ?, ?, ?, ?, ?)'
+        );
+        $stepStmt = $pdo->prepare(
+            'INSERT INTO recipe_steps (recipe_id, step_number, instruction, timer_seconds) VALUES (?, ?, ?, ?)'
+        );
+
+        foreach ($seed['recipes'] as $recipe) {
+            if (isset($existingSlugs[$recipe['slug']])) {
+                continue;
+            }
+            $stepTexts = array_map(static fn (array $s): string => $s['instruction'], $recipe['steps']);
+            $recStmt->execute([
+                $recipe['title'],
+                $recipe['slug'],
+                $recipe['description'],
+                $recipe['cuisine'],
+                $recipe['region'],
+                $recipe['category'],
+                $recipe['prep_time_min'],
+                $recipe['cook_time_min'],
+                $recipe['servings'],
+                $recipe['difficulty'],
+                $recipe['diet_type'],
+                $recipe['dietary_tags'],
+                json_encode($stepTexts, JSON_UNESCAPED_UNICODE),
+                $recipe['image_url'],
+                $recipe['image_emoji'] ?? '',
+                $recipe['views_count'] ?? 0,
+            ]);
+            $recipeId = (int) $pdo->lastInsertId();
+            $existingSlugs[$recipe['slug']] = true;
+
+            foreach ($recipe['ingredients'] as $ri) {
+                [$ingName, $qty, $unit, $grams, $isOpt] = $ri;
+                $ingId = $ingredientIds[strtolower((string) $ingName)] ?? null;
+                if ($ingId === null) {
+                    continue;
+                }
+                $riStmt->execute([$recipeId, $ingId, $qty, $unit, $grams, $isOpt ? 1 : 0]);
+            }
+
+            foreach ($recipe['steps'] as $idx => $step) {
+                $stepStmt->execute([
+                    $recipeId,
+                    $idx + 1,
+                    $step['instruction'],
+                    $step['timer_seconds'],
+                ]);
             }
         }
 

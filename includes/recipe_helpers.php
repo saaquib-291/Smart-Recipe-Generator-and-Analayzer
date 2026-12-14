@@ -1,6 +1,6 @@
 <?php
 /**
- * Shared Recipe Query, Normalization & Hydration Helpers
+ * Shared Recipe Query, Normalization, Nutrition & Hydration Helpers
  */
 
 declare(strict_types=1);
@@ -12,14 +12,27 @@ function normalizeIngredientName(string $name): string
         'eggs' => 'egg',
         'hen egg' => 'egg',
         'whole egg' => 'egg',
+        'egg yolk' => 'egg',
+        'egg white' => 'egg',
         'tomatoes' => 'tomato',
         'roma tomato' => 'tomato',
         'cherry tomato' => 'tomato',
+        'cherry tomatoes' => 'tomato',
+        'tinned tomatoes' => 'tomato',
+        'chopped tomatoes' => 'tomato',
+        'passata' => 'tomato',
+        'tomato puree' => 'tomato',
+        'tomato paste' => 'tomato',
         'potatoes' => 'potato',
         'aloo' => 'potato',
+        'baby potatoes' => 'potato',
         'onions' => 'onion',
         'red onion' => 'onion',
         'yellow onion' => 'onion',
+        'spring onion' => 'onion',
+        'spring onions' => 'onion',
+        'scallions' => 'onion',
+        'shallots' => 'onion',
         'pyaz' => 'onion',
         'carrots' => 'carrot',
         'gajar' => 'carrot',
@@ -28,24 +41,61 @@ function normalizeIngredientName(string $name): string
         'lemons' => 'lemon',
         'lemon juice' => 'lemon',
         'nimbu' => 'lemon',
+        'limes' => 'lime',
+        'lime juice' => 'lime',
         'bell peppers' => 'bell pepper',
         'peppers' => 'bell pepper',
         'capsicum' => 'bell pepper',
         'shimla mirch' => 'bell pepper',
+        'chili' => 'chili pepper',
+        'chilli' => 'chili pepper',
+        'jalapeno' => 'chili pepper',
+        'cayenne' => 'chili pepper',
         'chickpea' => 'chickpeas',
         'garbanzo' => 'chickpeas',
         'garbanzo beans' => 'chickpeas',
         'chana' => 'chickpeas',
         'chole' => 'chickpeas',
+        'lentil' => 'lentils',
+        'red lentils' => 'lentils',
+        'dal' => 'lentils',
+        'kidney beans' => 'beans',
+        'black beans' => 'beans',
+        'cannellini beans' => 'beans',
         'oat' => 'oats',
         'rolled oats' => 'oats',
         'oatmeal' => 'oats',
+        'quinoa' => 'oats',
+        'couscous' => 'oats',
         'chicken' => 'chicken breast',
+        'chicken thighs' => 'chicken breast',
         'boneless chicken' => 'chicken breast',
+        'minced beef' => 'beef',
+        'ground beef' => 'beef',
+        'steak' => 'beef',
+        'bacon' => 'pork',
+        'ham' => 'pork',
+        'sausage' => 'pork',
+        'chorizo' => 'pork',
+        'mutton' => 'lamb',
+        'minced lamb' => 'lamb',
+        'cod' => 'white fish',
+        'haddock' => 'white fish',
+        'fish' => 'white fish',
+        'shrimp' => 'prawns',
+        'king prawns' => 'prawns',
         'cottage cheese' => 'paneer',
         'indian cottage cheese' => 'paneer',
         'palak' => 'spinach',
         'baby spinach' => 'spinach',
+        'kale' => 'spinach',
+        'mushrooms' => 'mushroom',
+        'aubergine' => 'eggplant',
+        'courgette' => 'zucchini',
+        'cauliflower' => 'broccoli',
+        'green peas' => 'peas',
+        'green beans' => 'peas',
+        'sweetcorn' => 'corn',
         'garlic cloves' => 'garlic',
         'garlic clove' => 'garlic',
         'minced garlic' => 'garlic',
@@ -53,26 +103,39 @@ function normalizeIngredientName(string $name): string
         'fresh ginger' => 'ginger',
         'adrak' => 'ginger',
         'bread slices' => 'bread',
+        'breadcrumbs' => 'bread',
         'toast' => 'bread',
+        'tortilla' => 'bread',
         'olive' => 'olive oil',
         'oil' => 'olive oil',
         'cooking oil' => 'olive oil',
         'vegetable oil' => 'olive oil',
+        'sunflower oil' => 'olive oil',
+        'sesame oil' => 'olive oil',
         'peanut' => 'peanut butter',
         'soy' => 'soy sauce',
         'soya sauce' => 'soy sauce',
+        'fish sauce' => 'soy sauce',
         'yoghurt' => 'yogurt',
         'curd' => 'yogurt',
         'dahi' => 'yogurt',
         'plain yogurt' => 'yogurt',
         'greek yogurt' => 'yogurt',
+        'heavy cream' => 'cream',
+        'double cream' => 'cream',
+        'sour cream' => 'cream',
         'all purpose flour' => 'flour',
         'all-purpose flour' => 'flour',
+        'plain flour' => 'flour',
         'wheat flour' => 'flour',
+        'cornflour' => 'flour',
         'maida' => 'flour',
         'spaghetti' => 'pasta',
         'penne' => 'pasta',
         'macaroni' => 'pasta',
+        'linguine' => 'pasta',
+        'rice noodles' => 'noodles',
+        'udon' => 'noodles',
         'basmati rice' => 'rice',
         'white rice' => 'rice',
         'cooked rice' => 'rice',
@@ -85,13 +148,33 @@ function normalizeIngredientName(string $name): string
         'warm water' => 'water',
         'cold water' => 'water',
         'drinking water' => 'water',
+        'pepper' => 'black pepper',
+        'ground black pepper' => 'black pepper',
         'cumin seeds' => 'cumin',
         'jeera' => 'cumin',
         'haldi' => 'turmeric',
         'turmeric powder' => 'turmeric',
+        'cilantro' => 'coriander',
+        'parsley' => 'parsley & herbs',
+        'basil' => 'parsley & herbs',
+        'oregano' => 'parsley & herbs',
+        'thyme' => 'parsley & herbs',
+        'paprika' => 'paprika & spices',
+        'garam masala' => 'paprika & spices',
+        'curry powder' => 'paprika & spices',
+        'cinnamon' => 'paprika & spices',
         'cheddar' => 'cheese',
         'mozzarella' => 'cheese',
         'parmesan' => 'cheese',
+        'feta' => 'cheese',
+        'sugar' => 'sugar & honey',
+        'honey' => 'sugar & honey',
+        'almonds' => 'nuts & seeds',
+        'walnuts' => 'nuts & seeds',
+        'cashews' => 'nuts & seeds',
+        'sesame seeds' => 'nuts & seeds',
+        'chocolate' => 'chocolate & cocoa',
+        'cocoa powder' => 'chocolate & cocoa',
     ];
     return $aliases[$clean] ?? $clean;
 }
@@ -102,7 +185,7 @@ function isStapleIngredientName(string $name, bool $isStapleFlag = false): bool
         return true;
     }
     $norm = normalizeIngredientName($name);
-    return in_array($norm, ['salt', 'water', 'olive oil'], true)
+    return in_array($norm, ['salt', 'water', 'olive oil', 'black pepper'], true)
         || str_contains($norm, 'oil')
         || $norm === 'salt'
         || $norm === 'water';
@@ -198,6 +281,35 @@ function fetchFavoritesCountMap(PDO $pdo, array $recipeIds): array
     return $map;
 }
 
+function computeRecipeNutritionSummary(array $ingredients, int $servings): array
+{
+    $serv = max(1, $servings);
+    $kcal = 0.0;
+    $protein = 0.0;
+    $carbs = 0.0;
+    $fat = 0.0;
+    $allergens = [];
+
+    foreach ($ingredients as $ing) {
+        $factor = ((float) ($ing['grams_approx'] ?? 0)) / 100.0;
+        $kcal += $factor * (float) ($ing['calories_per_100g'] ?? 0);
+        $protein += $factor * (float) ($ing['protein_per_100g'] ?? 0);
+        $carbs += $factor * (float) ($ing['carbs_per_100g'] ?? 0);
+        $fat += $factor * (float) ($ing['fat_per_100g'] ?? 0);
+        if (!empty($ing['allergen'])) {
+            $allergens[(string) $ing['allergen']] = true;
+        }
+    }
+
+    return [
+        'calories_per_serving' => (int) round($kcal / $serv),
+        'protein_per_serving' => round($protein / $serv, 1),
+        'carbs_per_serving' => round($carbs / $serv, 1),
+        'fat_per_serving' => round($fat / $serv, 1),
+        'allergens' => array_keys($allergens),
+    ];
+}
+
 function hydrateRecipeRow(array $row, array $ingredients, array $steps = [], int $favCount = 0): array
 {
     $tags = array_values(array_filter(array_map('trim', explode(',', (string) $row['dietary_tags']))));
@@ -228,6 +340,9 @@ function hydrateRecipeRow(array $row, array $ingredients, array $steps = [], int
             : 'https://www.themealdb.com/images/media/meals/wvqpwt1468339226.jpg';
     }
 
+    $servings = max(1, (int) $row['servings']);
+    $nutrition = computeRecipeNutritionSummary($ingredients, $servings);
+
     return [
         'id' => (int) $row['id'],
         'title' => (string) $row['title'],
@@ -239,10 +354,15 @@ function hydrateRecipeRow(array $row, array $ingredients, array $steps = [], int
         'prep_time_min' => (int) $row['prep_time_min'],
         'cook_time_min' => (int) $row['cook_time_min'],
         'total_time_min' => (int) $row['prep_time_min'] + (int) $row['cook_time_min'],
-        'servings' => (int) $row['servings'],
+        'servings' => $servings,
         'difficulty' => (string) $row['difficulty'],
         'diet_type' => (string) ($row['diet_type'] ?: 'veg'),
         'dietary_tags' => $tags,
+        'allergens' => $nutrition['allergens'],
+        'calories_per_serving' => $nutrition['calories_per_serving'],
+        'protein_per_serving' => $nutrition['protein_per_serving'],
+        'carbs_per_serving' => $nutrition['carbs_per_serving'],
+        'fat_per_serving' => $nutrition['fat_per_serving'],
         'instructions' => $instructions,
         'steps' => $steps,
         'image_url' => $imageUrl,

@@ -1,8 +1,8 @@
 <?php
 /**
- * Smart Ingredient-to-Recipe Matcher Endpoint
- * POST /api/generate.php  { ingredients: [...], diet, max_time, difficulty, region }
- * GET  /api/generate.php?ingredients=egg,tomato,onion&diet=all&max_time=30&region=all
+ * Intelligent Multi-Parameter Recipe Picker Endpoint
+ * POST /api/generate.php
+ * GET  /api/generate.php?ingredients=egg,tomato,onion&...
  */
 
 declare(strict_types=1);
@@ -74,7 +74,13 @@ try {
     $diet = strtolower(trim((string) ($input['diet'] ?? 'all')));
     $difficulty = trim((string) ($input['difficulty'] ?? 'all'));
     $region = trim((string) ($input['region'] ?? 'all'));
+    $category = trim((string) ($input['category'] ?? 'all'));
+    $tag = strtolower(trim((string) ($input['tag'] ?? 'all')));
+    $excludeAllergen = strtolower(trim((string) ($input['exclude_allergen'] ?? 'none')));
+    $maxMissing = isset($input['max_missing']) && $input['max_missing'] !== '' ? (int) $input['max_missing'] : -1;
     $maxTime = (int) ($input['max_time'] ?? 0);
+    $sort = strtolower(trim((string) ($input['sort'] ?? 'smart')));
+    $limit = max(1, min(100, (int) ($input['limit'] ?? 40)));
 
     $where = [];
     $params = [];
@@ -90,6 +96,14 @@ try {
     if ($region !== '' && strtolower($region) !== 'all') {
         $where[] = "LOWER(COALESCE(NULLIF(r.region, ''), r.cuisine)) = ?";
         $params[] = strtolower($region);
+    }
+    if ($category !== '' && strtolower($category) !== 'all') {
+        $where[] = 'LOWER(r.category) = ?';
+        $params[] = strtolower($category);
+    }
+    if ($tag !== '' && $tag !== 'all') {
+        $where[] = 'LOWER(r.dietary_tags) LIKE ?';
+        $params[] = '%' . $tag . '%';
     }
     if ($maxTime > 0) {
         $where[] = '(r.prep_time_min + r.cook_time_min) <= ?';
@@ -118,6 +132,13 @@ try {
         $rid = (int) $row['id'];
         $recipe = hydrateRecipeRow($row, $ingMap[$rid] ?? [], [], (int) ($row['fav_count'] ?? 0));
 
+        // Allergen exclusion filter
+        if ($excludeAllergen !== '' && $excludeAllergen !== 'none' && $excludeAllergen !== 'all') {
+            if (in_array($excludeAllergen, array_map('strtolower', $recipe['allergens']), true)) {
+                continue;
+            }
+        }
+
         $matchedRequired = [];
         $staplesIgnored = [];
         $substituteMatches = [];
@@ -129,7 +150,6 @@ try {
             $isOptional = (bool) $ing['is_optional'];
             $isStaple = (bool) ($ing['is_staple'] ?? false);
 
-            // Common staples (salt, water, oil) do not count as missing
             if ($isStaple) {
                 $staplesIgnored[] = $ing['name'];
                 continue;
@@ -170,7 +190,6 @@ try {
             }
         }
 
-        // Skip recipes where the user has none of the non-staple ingredients
         if (empty($matchedRequired) && empty($substituteMatches)) {
             continue;
         }
@@ -179,8 +198,37 @@ try {
         }
 
         $missingCount = count($missingRequired);
+        if ($maxMissing >= 0 && $missingCount > $maxMissing) {
+            continue;
+        }
+
         $isFullMatch = ($missingCount === 0);
-        $matchPercent = (int) min(100, round(($scoreSum / $nonStapleRequiredTotal) * 100));
+        $coverage = $scoreSum / $nonStapleRequiredTotal;
+        $matchPercent = (int) min(100, round($coverage * 100));
+
+        // Multi-parameter intelligent scoring (0..100)
+        $usedCount = count($matchedRequired) + count($substituteMatches);
+        $pantryUtilization = min(1.0, $usedCount / max(1, count($pantrySet)));
+        $timeBonus = max(0.0, 1.0 - ($recipe['total_time_min'] / 120.0));
+        $proteinBonus = min(1.0, $recipe['protein_per_serving'] / 35.0);
+        $popBonus = min(1.0, ($recipe['views_count'] + $recipe['favorites_count'] * 5) / 150.0);
+
+        $smartScore = (int) min(100, round(
+            (0.55 * $coverage + 0.18 * $pantryUtilization + 0.12 * $timeBonus + 0.08 * $proteinBonus + 0.07 * $popBonus) * 100
+        ));
+
+        $reasons = [];
+        $reasons[] = "Uses {$usedCount} of your ingredients";
+        if ($recipe['total_time_min'] <= 25) {
+            $reasons[] = "Quick {$recipe['total_time_min']} min";
+        }
+        if ($recipe['protein_per_serving'] >= 20) {
+            $reasons[] = "High protein ({$recipe['protein_per_serving']}g)";
+        }
+        if (!empty($substituteMatches)) {
+            $firstSub = $substituteMatches[0];
+            $reasons[] = "Swap: {$firstSub['use_instead']} for {$firstSub['missing']}";
+        }
 
         if ($isFullMatch) {
             $summary['full']++;
@@ -192,6 +240,7 @@ try {
             'recipe' => $recipe,
             'is_full_match' => $isFullMatch,
             'match_percent' => $matchPercent,
+            'smart_score' => $smartScore,
             'matched_count' => count($matchedRequired),
             'required_count' => $nonStapleRequiredTotal,
             'missing_count' => $missingCount,
@@ -199,29 +248,52 @@ try {
             'staples_ignored' => $staplesIgnored,
             'substitute_matches' => $substituteMatches,
             'missing_ingredients' => $missingRequired,
+            'reasons' => $reasons,
         ];
     }
 
-    // Full matches first, then higher match percentage, then fewer missing, then popularity
-    usort($matches, static function (array $a, array $b): int {
+    // Full matches always first, then sort by selected strategy
+    usort($matches, static function (array $a, array $b) use ($sort): int {
         if ($a['is_full_match'] !== $b['is_full_match']) {
             return $a['is_full_match'] ? -1 : 1;
+        }
+        if ($sort === 'quickest') {
+            if ($a['recipe']['total_time_min'] !== $b['recipe']['total_time_min']) {
+                return $a['recipe']['total_time_min'] <=> $b['recipe']['total_time_min'];
+            }
+        } elseif ($sort === 'high_protein') {
+            if ($a['recipe']['protein_per_serving'] !== $b['recipe']['protein_per_serving']) {
+                return $b['recipe']['protein_per_serving'] <=> $a['recipe']['protein_per_serving'];
+            }
+        } elseif ($sort === 'lowest_cal') {
+            if ($a['recipe']['calories_per_serving'] !== $b['recipe']['calories_per_serving']) {
+                return $a['recipe']['calories_per_serving'] <=> $b['recipe']['calories_per_serving'];
+            }
+        } elseif ($sort === 'popular') {
+            $popA = $a['recipe']['views_count'] + ($a['recipe']['favorites_count'] * 5);
+            $popB = $b['recipe']['views_count'] + ($b['recipe']['favorites_count'] * 5);
+            if ($popA !== $popB) {
+                return $popB <=> $popA;
+            }
+        }
+
+        if ($a['smart_score'] !== $b['smart_score']) {
+            return $b['smart_score'] <=> $a['smart_score'];
         }
         if ($a['match_percent'] !== $b['match_percent']) {
             return $b['match_percent'] <=> $a['match_percent'];
         }
-        if ($a['missing_count'] !== $b['missing_count']) {
-            return $a['missing_count'] <=> $b['missing_count'];
-        }
-        $popA = $a['recipe']['views_count'] + ($a['recipe']['favorites_count'] * 5);
-        $popB = $b['recipe']['views_count'] + ($b['recipe']['favorites_count'] * 5);
-        return $popB <=> $popA;
+        return $a['missing_count'] <=> $b['missing_count'];
     });
+
+    $totalMatching = count($matches);
+    $matches = array_slice($matches, 0, $limit);
 
     jsonResponse([
         'status' => 'ok',
         'pantry' => $pantryList,
         'count' => count($matches),
+        'total_matching' => $totalMatching,
         'summary' => $summary,
         'matches' => $matches,
     ]);

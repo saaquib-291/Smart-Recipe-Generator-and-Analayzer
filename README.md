@@ -17,7 +17,8 @@ A WebTech college project built with **HTML5**, **Pure CSS**, **Vanilla JavaScri
 - `admin.php` - Admin-only CRUD for recipes, ingredients, and cooking steps
 - `api/` - PHP JSON endpoints (`auth.php`, `health.php`, `recipes.php`, `ingredients.php`, `generate.php`, `analyze.php`, `profile.php`, `user_ingredients.php`, `favorites.php`, `history.php`, `admin.php`)
 - `includes/` - Security/CSRF (`security.php`), auth guards (`auth.php`), shared layout & floating nav (`layout.php`, `floating_nav.php`), and recipe helpers (`recipe_helpers.php`)
-- `database/` - MySQL schema (`schema.sql`), idempotent migrator & seeder (`init.php`), and seed data (`seed_data.php`)
+- `database/` - MySQL schema (`schema.sql`), idempotent migrator & seeder (`init.php`), and seed data (`seed_data.php` + `catalog_200.json`, 210 recipes across 30 cuisines)
+- `execution/` - Deterministic catalog builder (`build_recipe_catalog.py`)
 - `assets/css/style.css` - Mobile-first pure CSS stylesheet
 - `assets/js/` - Page controllers (`nav.js`, `home.js`, `profile.js`, `recipe.js`, `collections.js`, `admin.js`)
 
