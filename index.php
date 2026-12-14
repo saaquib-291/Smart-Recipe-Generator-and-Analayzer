@@ -46,6 +46,41 @@ $sampleDishTitles = $pdo->query(
     'SELECT title FROM recipes ORDER BY views_count DESC, id ASC LIMIT 8'
 )->fetchAll(PDO::FETCH_COLUMN);
 
+$heroHeadlines = [
+    'What are you|cooking today?',
+    'Turn your pantry|into dinner.',
+    "Dinner starts|with what's on hand.",
+    'From shelf staples|to the table.',
+    'Pick a cuisine,|follow the steps.',
+    'Open the fridge,|make a meal.',
+    'Fresh ideas for|hungry nights.',
+    'One pot, one pan,|or less.',
+    'See what fits|your pantry now.',
+    'Thirty cuisines,|step by step.',
+    'Cook with what|you already own.',
+    'Less waste, more|weeknight meals.',
+    'Craving spicy,|warm, or crisp?',
+    'Find a dish worth|making tonight.',
+    'Breakfast to|late-night plates.',
+    'Got twenty minutes|and a pan?',
+];
+
+$prevHero = (string) ($_SESSION['home_hero_msg'] ?? '');
+$remaining = isset($_SESSION['home_hero_remaining']) ? (int) $_SESSION['home_hero_remaining'] : 0;
+
+if ($prevHero === '' || !in_array($prevHero, $heroHeadlines, true) || $remaining <= 0) {
+    $pool = array_values(array_filter(
+        $heroHeadlines,
+        static fn (string $msg): bool => $msg !== $prevHero
+    ));
+    $activeHeroHeadline = $pool[random_int(0, count($pool) - 1)];
+    $_SESSION['home_hero_msg'] = $activeHeroHeadline;
+    $_SESSION['home_hero_remaining'] = random_int(0, 2);
+} else {
+    $activeHeroHeadline = $prevHero;
+    $_SESSION['home_hero_remaining'] = $remaining - 1;
+}
+
 renderPageHead('Home', $currentUser, true);
 ?>
 <main
@@ -64,8 +99,8 @@ renderPageHead('Home', $currentUser, true);
     <!-- 100svh Mosaic Hero -->
     <section class="mpt-hero" aria-label="Recipe Studio">
         <div class="hero-head">
-            <h1 class="pixel-heading" data-pixel-lines="What are you|cooking today?">
-                <span class="sr-only">What are you cooking today?</span>
+            <h1 class="pixel-heading" data-pixel-lines="<?= e($activeHeroHeadline) ?>">
+                <span class="sr-only"><?= e(str_replace('|', ' ', $activeHeroHeadline)) ?></span>
             </h1>
         </div>
 

@@ -47,21 +47,18 @@ renderPageHead('Profile', $currentUser, false);
 ?>
 <main class="container page-main">
     <section class="mpt-sec-head" style="padding-top:1rem;">
-        <span class="kicker-tag" data-picon="spark">Pantry &amp; Preferences</span>
         <h1 class="pixel-heading" data-pixel-lines="Your Profile">
             <span class="sr-only">Your Profile</span>
         </h1>
         <p class="mpt-lede">Manage your display name, default diet filter, and saved kitchen ingredients.</p>
-        <a href="index.php?mode=ingredients" class="btn btn-primary" id="go-suggest-btn" data-picon="bolt">
-            <span>Suggest recipes from my pantry</span>
-        </a>
     </section>
 
-    <div class="grid-two" style="align-items:start;">
-        <section class="mpt-glass" aria-labelledby="account-heading">
-            <span class="mpt-feature-num" aria-hidden="true">01</span>
-            <h2 id="account-heading">Account &amp; Diet Preference</h2>
-            <p class="muted-text" style="margin-top:0.25rem;">Your diet preference applies automatically as the default filter on Home.</p>
+    <div class="grid-two profile-plain-grid" style="align-items:start;">
+        <section class="profile-plain-section" aria-labelledby="account-heading">
+            <div class="profile-section-head">
+                <h2 id="account-heading">Account &amp; Diet Preference</h2>
+                <p class="muted-text" style="margin-top:0.25rem;">Your diet preference applies automatically as the default filter on Home.</p>
+            </div>
 
             <form method="post" action="profile.php" id="profile-form" class="stack-form">
                 <?= csrfField() ?>
@@ -94,15 +91,16 @@ renderPageHead('Profile', $currentUser, false);
             </form>
         </section>
 
-        <section class="mpt-glass" aria-labelledby="pantry-heading">
-            <span class="mpt-feature-num" aria-hidden="true">02</span>
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; padding-right:2.5rem;">
-                <h2 id="pantry-heading">Saved Ingredients</h2>
-                <span class="meta-tag" id="saved-count-tag"><?= count($savedIngredients) ?> saved</span>
+        <section class="profile-plain-section" aria-labelledby="pantry-heading">
+            <div class="profile-section-head">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem;">
+                    <h2 id="pantry-heading">Saved Ingredients</h2>
+                    <span class="meta-tag" id="saved-count-tag"><?= count($savedIngredients) ?> saved</span>
+                </div>
+                <p class="muted-text" style="margin-top:0.25rem;">
+                    Select from autocomplete suggestions so spelling variants (e.g. tomatoes, capsicum, curd) map to one canonical ingredient without duplicates.
+                </p>
             </div>
-            <p class="muted-text" style="margin-top:0.25rem;">
-                Select from autocomplete suggestions so spelling variants (e.g. tomatoes, capsicum, curd) map to one canonical ingredient without duplicates.
-            </p>
 
             <form id="add-ingredient-form" class="stack-form" autocomplete="off">
                 <div class="field autocomplete-wrap">
@@ -123,13 +121,19 @@ renderPageHead('Profile', $currentUser, false);
                 </div>
             </form>
 
+            <div class="profile-pantry-actions">
+                <a href="index.php?mode=ingredients" class="btn btn-primary" id="go-suggest-btn" data-picon="bolt">
+                    <span>Suggest recipes from my pantry</span>
+                </a>
+            </div>
+
             <div id="pantry-feedback" class="muted-text" style="margin-top:0.75rem;" aria-live="polite"></div>
 
             <div id="saved-ingredients-groups" data-initial-count="<?= count($savedIngredients) ?>">
                 <?php if (empty($savedIngredients)): ?>
-                    <div class="state-box" style="margin-top:1rem;">
+                    <p class="profile-empty-note muted-text">
                         No ingredients saved yet. Search above to add ingredients from your kitchen.
-                    </div>
+                    </p>
                 <?php else: ?>
                     <?php
                     $grouped = [];

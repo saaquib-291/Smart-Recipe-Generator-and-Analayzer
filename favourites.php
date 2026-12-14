@@ -45,7 +45,6 @@ renderPageHead('Favourites', $currentUser, false);
 ?>
 <main class="container page-main" id="collections-app" data-collection="favorites">
     <section class="mpt-sec-head" style="padding-top:1rem;">
-        <span class="kicker-tag" data-picon="spark">Collection</span>
         <h1 class="pixel-heading" data-pixel-lines="Favourites">
             <span class="sr-only">Saved Favourites</span>
         </h1>

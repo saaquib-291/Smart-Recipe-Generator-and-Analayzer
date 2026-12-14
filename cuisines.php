@@ -29,7 +29,6 @@ renderPageHead('World Cuisines', $currentUser, false);
     data-default-diet="<?= e($defaultDiet) ?>"
 >
     <section class="mpt-sec-head" style="padding-top:1.25rem;">
-        <span class="kicker-tag" data-picon="spark">Culinary Atlas</span>
         <h1 class="pixel-heading" data-pixel-lines="World Cuisines">
             <span class="sr-only">World Cuisines</span>
         </h1>

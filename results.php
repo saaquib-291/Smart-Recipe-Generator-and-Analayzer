@@ -85,7 +85,6 @@ renderPageHead($pixelTitle, $currentUser, false);
     data-initial-selected="<?= e(json_encode($initialSelected, JSON_UNESCAPED_UNICODE)) ?>"
 >
     <section class="mpt-sec-head" style="padding-top:1rem;">
-        <span class="kicker-tag" data-picon="spark"><?= $mode === 'ingredients' ? 'Ingredient Matcher' : 'Recipe Search' ?></span>
         <h1 class="pixel-heading" data-pixel-lines="<?= e($pixelTitle) ?>">
             <span class="sr-only"><?= e($pixelTitle) ?></span>
         </h1>

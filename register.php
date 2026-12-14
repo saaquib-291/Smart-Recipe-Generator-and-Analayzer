@@ -73,7 +73,6 @@ renderPageHead('Register', $currentUser, false);
 <main class="container auth-shell">
     <section class="mpt-composer auth-card" aria-labelledby="register-heading">
         <span class="mpt-sheen" aria-hidden="true"></span>
-        <span class="kicker-tag" data-picon="spark" style="margin-bottom:0.85rem;">New Account</span>
         <h1 id="register-heading" class="pixel-heading pixel-heading-left" data-pixel-lines="Register" data-pixel-size="sm">
             <span class="sr-only">Create account</span>
         </h1>

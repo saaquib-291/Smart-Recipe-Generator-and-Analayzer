@@ -158,7 +158,7 @@ renderPageHead($recipe['title'], $currentUser, false);
             <!-- Floating Unboxed Title, Description, Boxed Badges, and Floating Action Buttons -->
             <header class="recipe-floating-header">
                 <div class="meta-row">
-                    <span class="kicker-tag" data-picon="spark"><?= e($recipe['region']) ?> · <?= e($recipe['category']) ?></span>
+                    <span class="meta-tag"><?= e($recipe['region']) ?> · <?= e($recipe['category']) ?></span>
                     <span class="meta-tag diet-<?= e($recipe['diet_type']) ?>"><?= e($recipe['diet_type']) ?></span>
                     <span class="meta-tag"><?= e($recipe['difficulty']) ?></span>
                 </div>
@@ -200,7 +200,6 @@ renderPageHead($recipe['title'], $currentUser, false);
             <section class="mpt-glass recipe-panel" aria-labelledby="ingredients-heading">
                 <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:0.75rem;">
                     <div>
-                        <span class="kicker-tag" style="margin-bottom:0.5rem;">Pantry Check</span>
                         <h2 id="ingredients-heading" class="pixel-heading pixel-heading-left" data-pixel-lines="Ingredients" data-pixel-size="sm">
                             <span class="sr-only">Ingredients</span>
                         </h2>
@@ -257,7 +256,6 @@ renderPageHead($recipe['title'], $currentUser, false);
 
             <!-- Instructions Section (Right Side) -->
             <section class="mpt-glass recipe-panel" aria-labelledby="steps-heading">
-                <span class="kicker-tag" style="margin-bottom:0.5rem;">Method</span>
                 <h2 id="steps-heading" class="pixel-heading pixel-heading-left" data-pixel-lines="Instructions" data-pixel-size="sm">
                     <span class="sr-only">Instructions</span>
                 </h2>
@@ -293,7 +291,6 @@ renderPageHead($recipe['title'], $currentUser, false);
         <section class="discover-section" aria-labelledby="similar-heading">
             <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:1rem;">
                 <div>
-                    <span class="kicker-tag" data-picon="spark" style="margin-bottom:0.5rem;">Recommendations</span>
                     <h2 id="similar-heading" class="pixel-heading pixel-heading-left" data-pixel-lines="Similar Dishes" data-pixel-size="sm">
                         <span class="sr-only">Similar Dishes</span>
                     </h2>

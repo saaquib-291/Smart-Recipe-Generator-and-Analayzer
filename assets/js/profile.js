@@ -35,9 +35,9 @@
 
         if (items.length === 0) {
             groupsEl.innerHTML = `
-                <div class="state-box" style="margin-top:1rem;">
+                <p class="profile-empty-note muted-text">
                     No ingredients saved yet. Search above to add ingredients from your kitchen.
-                </div>
+                </p>
             `;
             return;
         }

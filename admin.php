@@ -15,7 +15,6 @@ renderPageHead('Admin Panel', $currentUser, false);
 ?>
 <main class="container page-main" id="admin-app">
     <section class="mpt-sec-head" style="padding-top:1rem;">
-        <span class="kicker-tag" data-picon="bolt">Protected Workspace</span>
         <h1 class="pixel-heading" data-pixel-lines="Admin Studio">
             <span class="sr-only">Admin Management</span>
         </h1>

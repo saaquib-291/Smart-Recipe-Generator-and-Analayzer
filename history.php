@@ -53,7 +53,6 @@ renderPageHead('History', $currentUser, false);
 ?>
 <main class="container page-main" id="collections-app" data-collection="history">
     <section class="mpt-sec-head" style="padding-top:1rem;">
-        <span class="kicker-tag" data-picon="eye">Activity</span>
         <h1 class="pixel-heading" data-pixel-lines="History">
             <span class="sr-only">Recently Viewed</span>
         </h1>
