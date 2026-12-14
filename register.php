@@ -72,7 +72,10 @@ renderPageHead('Register', $currentUser, false);
 ?>
 <main class="container auth-shell">
     <section class="card auth-card" aria-labelledby="register-heading">
-        <h1 id="register-heading">Create account</h1>
+        <span class="kicker-tag" style="margin-bottom:0.75rem;">New Account</span>
+        <h1 id="register-heading" class="pixel-heading pixel-heading-left" data-pixel-lines="Register" data-pixel-size="sm">
+            <span class="sr-only">Create account</span>
+        </h1>
         <p class="subtitle">Save your pantry ingredients, set a default diet filter, and track favourites.</p>
 
         <?php if (!empty($errors)): ?>

@@ -52,7 +52,10 @@ renderPageHead('Login', $currentUser, false);
 ?>
 <main class="container auth-shell">
     <section class="card auth-card" aria-labelledby="login-heading">
-        <h1 id="login-heading">Sign in</h1>
+        <span class="kicker-tag" style="margin-bottom:0.75rem;">Account</span>
+        <h1 id="login-heading" class="pixel-heading pixel-heading-left" data-pixel-lines="Sign in" data-pixel-size="sm">
+            <span class="sr-only">Sign in</span>
+        </h1>
         <p class="subtitle">Access your saved pantry ingredients, cooking history, and favourites.</p>
 
         <?php if (!empty($errors)): ?>

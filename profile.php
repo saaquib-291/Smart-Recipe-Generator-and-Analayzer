@@ -48,7 +48,10 @@ renderPageHead('Profile', $currentUser, false);
 <main class="container page-main">
     <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:1rem; margin-bottom:1.5rem;">
         <div>
-            <h1>Your Profile</h1>
+            <span class="kicker-tag" style="margin-bottom:0.6rem;">Pantry &amp; Preferences</span>
+            <h1 class="pixel-heading pixel-heading-left" data-pixel-lines="Your Profile" data-pixel-size="sm">
+                <span class="sr-only">Your Profile</span>
+            </h1>
             <p class="subtitle">Manage your display name, default diet filter, and saved kitchen ingredients.</p>
         </div>
         <a href="index.php?mode=ingredients" class="btn btn-primary" id="go-suggest-btn">Suggest recipes from my pantry</a>

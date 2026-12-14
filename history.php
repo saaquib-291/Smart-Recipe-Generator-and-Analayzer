@@ -54,7 +54,10 @@ renderPageHead('History', $currentUser, false);
 <main class="container page-main" id="collections-app" data-collection="history">
     <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:1rem; margin-bottom:1.5rem;">
         <div>
-            <h1>Recently Viewed</h1>
+            <span class="kicker-tag" style="margin-bottom:0.6rem;">Activity</span>
+            <h1 class="pixel-heading pixel-heading-left" data-pixel-lines="History" data-pixel-size="sm">
+                <span class="sr-only">Recently Viewed</span>
+            </h1>
             <p class="subtitle">Recipes you opened, sorted newest first.</p>
         </div>
         <?php if (!empty($recipes)): ?>

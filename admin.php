@@ -15,7 +15,10 @@ renderPageHead('Admin Panel', $currentUser, false);
 ?>
 <main class="container page-main" id="admin-app">
     <div style="margin-bottom:1.5rem;">
-        <h1>Admin Management</h1>
+        <span class="kicker-tag" style="margin-bottom:0.6rem;">Protected Workspace</span>
+        <h1 class="pixel-heading pixel-heading-left" data-pixel-lines="Admin Studio" data-pixel-size="sm">
+            <span class="sr-only">Admin Management</span>
+        </h1>
         <p class="subtitle">Add, edit, and delete recipes, ingredients, and cooking steps.</p>
     </div>
 

@@ -1,8 +1,7 @@
 /**
  * Home Page Controller:
  * - Dual mode: Dish Search (with live suggestions & pagination) vs. Intelligent Ingredient Picker
- * - Multi-parameter filters: diet, time, difficulty, region, category, tag, allergen exclusion, max missing, sort
- * - Below-the-fold: Total dishes count & Popular dishes by region
+ * - Compact 6-card Featured Cuisines showcase below the fold linking to cuisines.php
  */
 
 (function () {
@@ -44,7 +43,7 @@
     const loadMoreWrap = document.getElementById("load-more-wrap");
     const loadMoreBtn = document.getElementById("load-more-btn");
     const totalDishesBadge = document.getElementById("total-dishes-badge");
-    const popularContainer = document.getElementById("popular-regions-container");
+    const featuredCuisinesGrid = document.getElementById("featured-cuisines-grid");
 
     const selectedIngredients = new Set(savedIngredients.map((item) => item.name));
     let searchDebounce = null;
@@ -52,7 +51,7 @@
     let currentSuggestIdx = -1;
     let currentSuggestList = [];
     let currentOffset = 0;
-    const PAGE_LIMIT = 24;
+    const PAGE_LIMIT = 12;
 
     function dietClass(dietType) {
         const d = String(dietType || "veg").toLowerCase();
@@ -224,7 +223,7 @@
                     exclude_allergen: filters.exclude_allergen,
                     max_missing: Number(filters.max_missing),
                     sort: filters.sort,
-                    limit: 40,
+                    limit: 36,
                 }),
             });
 
@@ -339,59 +338,53 @@
         }
     }
 
-    async function loadPopularByRegion() {
-        if (!popularContainer) return;
+    async function loadFeaturedCuisines() {
+        if (!featuredCuisinesGrid) return;
         try {
-            const data = await fetchJson("api/recipes.php?include_popular=1&limit=1");
-            if (totalDishesBadge && typeof data.total_dishes === "number") {
-                totalDishesBadge.textContent = `${data.total_dishes} dishes available`;
-            }
-            const byRegion = data.popular_by_region || {};
-            const regions = Object.keys(byRegion);
-            if (regions.length === 0) {
-                popularContainer.innerHTML = `<div class="state-box">No regional dishes available yet.</div>`;
+            const data = await fetchJson("api/cuisines.php?featured=6");
+            const cuisines = data.cuisines || [];
+            if (cuisines.length === 0) {
+                featuredCuisinesGrid.innerHTML = `<div class="state-box" style="grid-column:1/-1;">No cuisines available yet.</div>`;
                 return;
             }
 
-            popularContainer.innerHTML = regions
-                .map((reg) => {
-                    const cards = byRegion[reg].map((r) => recipeCardHtml(r)).join("");
+            featuredCuisinesGrid.innerHTML = cuisines
+                .map((c) => {
+                    const diets = [];
+                    if (c.diet_counts.veg) diets.push(`${c.diet_counts.veg} veg`);
+                    if (c.diet_counts.vegan) diets.push(`${c.diet_counts.vegan} vegan`);
+                    if (c.diet_counts.egg) diets.push(`${c.diet_counts.egg} egg`);
+                    if (c.diet_counts["non-veg"]) diets.push(`${c.diet_counts["non-veg"]} non-veg`);
                     return `
-                        <div class="region-block">
-                            <div class="region-head">
-                                <h3>${escapeHtml(reg)}</h3>
-                                <button type="button" class="btn btn-secondary btn-sm view-region-btn" data-region="${escapeHtml(reg)}">Filter ${escapeHtml(reg)}</button>
+                        <article class="cuisine-card">
+                            <a href="cuisines.php?region=${encodeURIComponent(c.name)}" tabindex="-1">
+                                <img class="recipe-card-img" src="${escapeHtml(c.image_url)}" alt="${escapeHtml(c.name)} cuisine" loading="lazy">
+                            </a>
+                            <div class="recipe-card-body">
+                                <div class="meta-row">
+                                    <span class="meta-tag">${c.dish_count} ${c.dish_count === 1 ? "dish" : "dishes"}</span>
+                                    <span class="meta-tag">Avg ${c.avg_time_min} min</span>
+                                </div>
+                                <h3 class="recipe-card-title">
+                                    <a href="cuisines.php?region=${encodeURIComponent(c.name)}">${escapeHtml(c.name)}</a>
+                                </h3>
+                                <p class="muted-text">Popular: ${escapeHtml(c.top_dish_title)}</p>
+                                <p class="muted-text">${escapeHtml(diets.join(" · "))}</p>
                             </div>
-                            <div class="recipe-grid">${cards}</div>
-                        </div>
+                        </article>
                     `;
                 })
                 .join("");
         } catch (err) {
-            popularContainer.innerHTML = `<div class="state-box">${escapeHtml(err.message)}</div>`;
+            featuredCuisinesGrid.innerHTML = `<div class="state-box" style="grid-column:1/-1;">${escapeHtml(err.message)}</div>`;
         }
     }
 
-    // Event wiring
     tabSearch.addEventListener("click", () => switchMode("search"));
     tabIngredients.addEventListener("click", () => switchMode("ingredients"));
 
     if (loadMoreBtn) {
         loadMoreBtn.addEventListener("click", () => runDishSearch(true));
-    }
-
-    if (popularContainer) {
-        popularContainer.addEventListener("click", (e) => {
-            const btn = e.target.closest(".view-region-btn");
-            if (!btn) return;
-            const reg = btn.getAttribute("data-region");
-            if (reg && filterRegion) {
-                filterRegion.value = reg;
-                window.scrollTo({ top: 0, behavior: "smooth" });
-                if (currentMode === "search") runDishSearch();
-                else runIngredientSuggestions();
-            }
-        });
     }
 
     if (dishSearchInput) {
@@ -480,5 +473,5 @@
     } else {
         runDishSearch();
     }
-    loadPopularByRegion();
+    loadFeaturedCuisines();
 })();

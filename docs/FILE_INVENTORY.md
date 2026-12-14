@@ -2,7 +2,8 @@
 
 | Path | Role |
 | --- | --- |
-| `index.php` | Home page with dual search/ingredient modes, filters, and popular dishes by region |
+| `index.php` | Home page with pixel headline, glass search/ingredient composer, and compact featured cuisines showcase |
+| `cuisines.php` | Dedicated World Cuisines directory with per-cuisine stats, diet breakdown, and dish explorer |
 | `recipe.php` | Recipe detail page with servings scaling, pantry check, timers, Cooking Mode, share, and similar dishes |
 | `login.php` | User sign-in page with CSRF protection |
 | `register.php` | User registration page with password hashing and default diet preference |
@@ -26,6 +27,7 @@
 | `api/auth.php` | JSON auth status and login/register/logout API |
 | `api/health.php` | System & database health endpoint |
 | `api/recipes.php` | Recipe search, live dish suggestions, filtering, and popular-by-region endpoint |
+| `api/cuisines.php` | World cuisines metadata endpoint with dish counts, diet breakdown, and featured top cuisines |
 | `api/ingredients.php` | Ingredients catalog and alias-aware autocomplete endpoint |
 | `api/generate.php` | Saved-ingredient recipe matcher (excludes staples from missing count; full matches first) |
 | `api/analyze.php` | Nutrition & allergen analyzer endpoint (retained) |
@@ -35,8 +37,10 @@
 | `api/history.php` | Authenticated viewing history list/remove/clear API |
 | `api/admin.php` | Admin-protected CRUD API for recipes, ingredients, and recipe steps |
 | `assets/css/style.css` | Pure CSS mobile-first stylesheet |
-| `assets/js/nav.js` | Floating navigation dropdown, back button, CSRF fetch wrapper, HTML escaping |
-| `assets/js/home.js` | Home page dual-mode controller, live dish suggestions, chip toggles, and regional discovery |
+| `assets/js/nav.js` | Floating navigation dropdown, back button, Dark/Light + Ember/Ice theme switcher, CSRF fetch wrapper |
+| `assets/js/mosaic-ui.js` | Inline SVG pixel-face headline renderer, card pointer sheen, and typing placeholder |
+| `assets/js/home.js` | Home page dual-mode controller, live dish suggestions, chip toggles, and featured cuisines |
+| `assets/js/cuisines.js` | World Cuisines directory filter and per-cuisine dish explorer controller |
 | `assets/js/profile.js` | Profile preferences and ingredient autocomplete/category controller |
 | `assets/js/recipe.js` | Servings scaler, step timers, Cooking Mode, favourite toggle, and share controller |
 | `assets/js/collections.js` | History and Favourites removal/clear controller |

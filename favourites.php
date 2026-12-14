@@ -45,7 +45,10 @@ renderPageHead('Favourites', $currentUser, false);
 ?>
 <main class="container page-main" id="collections-app" data-collection="favorites">
     <div style="margin-bottom:1.5rem;">
-        <h1>Saved Favourites</h1>
+        <span class="kicker-tag" style="margin-bottom:0.6rem;">Collection</span>
+        <h1 class="pixel-heading pixel-heading-left" data-pixel-lines="Favourites" data-pixel-size="sm">
+            <span class="sr-only">Saved Favourites</span>
+        </h1>
         <p class="subtitle">Your bookmarked recipes ready for quick access.</p>
     </div>
 

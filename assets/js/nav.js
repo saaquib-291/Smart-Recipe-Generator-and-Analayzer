@@ -1,5 +1,5 @@
 /**
- * Floating navigation dropdown, back button, flash banner dismissal, and CSRF helper.
+ * Floating navigation dropdown, back button, theme/accent switcher, flash dismissal, and CSRF helper.
  */
 
 (function () {
@@ -67,7 +67,60 @@
         });
     });
 
+    // Theme Mode (dark | light) & Accent (ember | ice)
+    function syncThemeButtons() {
+        const mode = document.documentElement.getAttribute("data-theme") || "dark";
+        const accent = document.documentElement.getAttribute("data-accent") || "ember";
+        document.querySelectorAll("[data-set-mode]").forEach(function (btn) {
+            const active = btn.getAttribute("data-set-mode") === mode;
+            btn.classList.toggle("active", active);
+            btn.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+        document.querySelectorAll("[data-set-accent]").forEach(function (btn) {
+            const active = btn.getAttribute("data-set-accent") === accent;
+            btn.classList.toggle("active", active);
+            btn.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+    }
+
+    function setThemeMode(mode) {
+        const clean = mode === "light" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", clean);
+        try {
+            localStorage.setItem("srg_theme_mode", clean);
+        } catch (_) {}
+        syncThemeButtons();
+    }
+
+    function setThemeAccent(accent) {
+        const clean = accent === "ice" ? "ice" : "ember";
+        document.documentElement.setAttribute("data-accent", clean);
+        try {
+            localStorage.setItem("srg_theme_accent", clean);
+        } catch (_) {}
+        syncThemeButtons();
+    }
+
+    document.querySelectorAll("[data-set-mode]").forEach(function (btn) {
+        btn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            setThemeMode(btn.getAttribute("data-set-mode"));
+        });
+    });
+
+    document.querySelectorAll("[data-set-accent]").forEach(function (btn) {
+        btn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            setThemeAccent(btn.getAttribute("data-set-accent"));
+        });
+    });
+
+    syncThemeButtons();
+
     window.SRG = window.SRG || {};
+    window.SRG.setThemeMode = setThemeMode;
+    window.SRG.setThemeAccent = setThemeAccent;
+
     window.SRG.getCsrfToken = function () {
         const meta = document.querySelector('meta[name="csrf-token"]');
         return meta ? meta.getAttribute("content") || "" : "";

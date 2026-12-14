@@ -9,18 +9,19 @@ A WebTech college project built with **HTML5**, **Pure CSS**, **Vanilla JavaScri
 - **Phase 4 (Complete - Redesign):** Multi-page redesign with floating navigation (no top navbar), authentication & CSRF security, user profile with categorized pantry autocomplete, dual-mode Home (dish search + saved-ingredient matching + regional popularity), interactive Recipe Page (servings scaling, step timers, Cooking Mode, share, similar dishes), History & Favourites, and protected Admin CRUD.
 
 ## Structure
-- `index.php` - Home page (dish search with live suggestions, saved-ingredient matcher, filters, popular dishes by region)
+- `index.php` - Home page (pixel headline, glass search/ingredient composer, multi-parameter picker, and featured cuisines showcase)
+- `cuisines.php` - Dedicated World Cuisines directory page with per-cuisine stats, diet breakdown, and dish explorer
 - `recipe.php` - Recipe detail page (servings scaler, pantry comparison, step timers, Cooking Mode, favourites, share, similar dishes)
 - `login.php`, `register.php`, `logout.php` - Session-based authentication with CSRF protection
 - `profile.php` - User name, default diet preference, and categorized pantry ingredients with alias-aware autocomplete
 - `history.php`, `favourites.php` - Recently viewed recipes (newest first) and saved favourites
 - `admin.php` - Admin-only CRUD for recipes, ingredients, and cooking steps
-- `api/` - PHP JSON endpoints (`auth.php`, `health.php`, `recipes.php`, `ingredients.php`, `generate.php`, `analyze.php`, `profile.php`, `user_ingredients.php`, `favorites.php`, `history.php`, `admin.php`)
-- `includes/` - Security/CSRF (`security.php`), auth guards (`auth.php`), shared layout & floating nav (`layout.php`, `floating_nav.php`), and recipe helpers (`recipe_helpers.php`)
+- `api/` - PHP JSON endpoints (`auth.php`, `health.php`, `recipes.php`, `cuisines.php`, `ingredients.php`, `generate.php`, `analyze.php`, `profile.php`, `user_ingredients.php`, `favorites.php`, `history.php`, `admin.php`)
+- `includes/` - Security/CSRF (`security.php`), auth guards (`auth.php`), shared layout & floating nav with Dark/Light + Ember/Ice theme switcher (`layout.php`, `floating_nav.php`), and recipe helpers (`recipe_helpers.php`)
 - `database/` - MySQL schema (`schema.sql`), idempotent migrator & seeder (`init.php`), and seed data (`seed_data.php` + `catalog_200.json`, 210 recipes across 30 cuisines)
 - `execution/` - Deterministic catalog builder (`build_recipe_catalog.py`)
-- `assets/css/style.css` - Mobile-first pure CSS stylesheet
-- `assets/js/` - Page controllers (`nav.js`, `home.js`, `profile.js`, `recipe.js`, `collections.js`, `admin.js`)
+- `assets/css/style.css` - Pure CSS Mosaic Glass design system supporting Dark/Light modes and Ember/Ice accents
+- `assets/js/` - Page controllers (`nav.js`, `mosaic-ui.js`, `home.js`, `cuisines.js`, `profile.js`, `recipe.js`, `collections.js`, `admin.js`)
 
 ## Running Locally (Windows / XAMPP)
 ```powershell
