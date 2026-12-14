@@ -52,22 +52,20 @@ foreach ($rows as $row) {
 renderPageHead('History', $currentUser, false);
 ?>
 <main class="container page-main" id="collections-app" data-collection="history">
-    <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:1rem; margin-bottom:1.5rem;">
-        <div>
-            <span class="kicker-tag" style="margin-bottom:0.6rem;">Activity</span>
-            <h1 class="pixel-heading pixel-heading-left" data-pixel-lines="History" data-pixel-size="sm">
-                <span class="sr-only">Recently Viewed</span>
-            </h1>
-            <p class="subtitle">Recipes you opened, sorted newest first.</p>
-        </div>
+    <section class="mpt-sec-head" style="padding-top:1rem;">
+        <span class="kicker-tag" data-picon="eye">Activity</span>
+        <h1 class="pixel-heading" data-pixel-lines="History">
+            <span class="sr-only">Recently Viewed</span>
+        </h1>
+        <p class="mpt-lede">Recipes you opened, sorted newest first.</p>
         <?php if (!empty($recipes)): ?>
             <form method="post" action="history.php" id="clear-history-form">
                 <?= csrfField() ?>
                 <input type="hidden" name="action" value="clear_all">
-                <button type="submit" class="btn btn-danger" id="clear-history-btn">Clear all</button>
+                <button type="submit" class="btn btn-danger btn-sm" id="clear-history-btn">Clear all history</button>
             </form>
         <?php endif; ?>
-    </div>
+    </section>
 
     <div id="collection-grid" class="<?= empty($recipes) ? '' : 'recipe-grid' ?>" aria-live="polite">
         <?php if (empty($recipes)): ?>

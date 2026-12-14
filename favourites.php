@@ -44,13 +44,13 @@ foreach ($rows as $row) {
 renderPageHead('Favourites', $currentUser, false);
 ?>
 <main class="container page-main" id="collections-app" data-collection="favorites">
-    <div style="margin-bottom:1.5rem;">
-        <span class="kicker-tag" style="margin-bottom:0.6rem;">Collection</span>
-        <h1 class="pixel-heading pixel-heading-left" data-pixel-lines="Favourites" data-pixel-size="sm">
+    <section class="mpt-sec-head" style="padding-top:1rem;">
+        <span class="kicker-tag" data-picon="spark">Collection</span>
+        <h1 class="pixel-heading" data-pixel-lines="Favourites">
             <span class="sr-only">Saved Favourites</span>
         </h1>
-        <p class="subtitle">Your bookmarked recipes ready for quick access.</p>
-    </div>
+        <p class="mpt-lede">Your bookmarked recipes ready for quick access.</p>
+    </section>
 
     <div id="collection-grid" class="<?= empty($recipes) ? '' : 'recipe-grid' ?>" aria-live="polite">
         <?php if (empty($recipes)): ?>

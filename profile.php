@@ -46,19 +46,20 @@ $savedIngredients = $stmt->fetchAll();
 renderPageHead('Profile', $currentUser, false);
 ?>
 <main class="container page-main">
-    <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:1rem; margin-bottom:1.5rem;">
-        <div>
-            <span class="kicker-tag" style="margin-bottom:0.6rem;">Pantry &amp; Preferences</span>
-            <h1 class="pixel-heading pixel-heading-left" data-pixel-lines="Your Profile" data-pixel-size="sm">
-                <span class="sr-only">Your Profile</span>
-            </h1>
-            <p class="subtitle">Manage your display name, default diet filter, and saved kitchen ingredients.</p>
-        </div>
-        <a href="index.php?mode=ingredients" class="btn btn-primary" id="go-suggest-btn">Suggest recipes from my pantry</a>
-    </div>
+    <section class="mpt-sec-head" style="padding-top:1rem;">
+        <span class="kicker-tag" data-picon="spark">Pantry &amp; Preferences</span>
+        <h1 class="pixel-heading" data-pixel-lines="Your Profile">
+            <span class="sr-only">Your Profile</span>
+        </h1>
+        <p class="mpt-lede">Manage your display name, default diet filter, and saved kitchen ingredients.</p>
+        <a href="index.php?mode=ingredients" class="btn btn-primary" id="go-suggest-btn" data-picon="bolt">
+            <span>Suggest recipes from my pantry</span>
+        </a>
+    </section>
 
     <div class="grid-two" style="align-items:start;">
-        <section class="card" aria-labelledby="account-heading">
+        <section class="mpt-glass" aria-labelledby="account-heading">
+            <span class="mpt-feature-num" aria-hidden="true">01</span>
             <h2 id="account-heading">Account &amp; Diet Preference</h2>
             <p class="muted-text" style="margin-top:0.25rem;">Your diet preference applies automatically as the default filter on Home.</p>
 
@@ -93,8 +94,9 @@ renderPageHead('Profile', $currentUser, false);
             </form>
         </section>
 
-        <section class="card" aria-labelledby="pantry-heading">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem;">
+        <section class="mpt-glass" aria-labelledby="pantry-heading">
+            <span class="mpt-feature-num" aria-hidden="true">02</span>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; padding-right:2.5rem;">
                 <h2 id="pantry-heading">Saved Ingredients</h2>
                 <span class="meta-tag" id="saved-count-tag"><?= count($savedIngredients) ?> saved</span>
             </div>

@@ -51,8 +51,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 renderPageHead('Login', $currentUser, false);
 ?>
 <main class="container auth-shell">
-    <section class="card auth-card" aria-labelledby="login-heading">
-        <span class="kicker-tag" style="margin-bottom:0.75rem;">Account</span>
+    <section class="mpt-composer auth-card" aria-labelledby="login-heading">
+        <span class="mpt-sheen" aria-hidden="true"></span>
+        <span class="kicker-tag" data-picon="spark" style="margin-bottom:0.85rem;">Account</span>
         <h1 id="login-heading" class="pixel-heading pixel-heading-left" data-pixel-lines="Sign in" data-pixel-size="sm">
             <span class="sr-only">Sign in</span>
         </h1>

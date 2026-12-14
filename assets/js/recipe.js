@@ -32,6 +32,7 @@
     const cookingExitBtn = document.getElementById("cooking-exit-btn");
     const cookingStepLabel = document.getElementById("cooking-step-label");
     const cookingStepText = document.getElementById("cooking-step-text");
+    const cookingProgressBar = document.getElementById("cooking-progress-bar");
     const cookingPrevBtn = document.getElementById("cooking-prev-btn");
     const cookingNextBtn = document.getElementById("cooking-next-btn");
     const cookingTimerWrap = document.getElementById("cooking-timer-wrap");
@@ -167,6 +168,9 @@
         const step = steps[cookingIdx];
         cookingStepLabel.textContent = `Step ${cookingIdx + 1} of ${steps.length}`;
         cookingStepText.textContent = step.instruction || "";
+        if (cookingProgressBar) {
+            cookingProgressBar.style.transform = `scaleX(${(cookingIdx + 1) / Math.max(1, steps.length)})`;
+        }
 
         cookingPrevBtn.disabled = cookingIdx === 0;
         cookingNextBtn.textContent = cookingIdx === steps.length - 1 ? "Finish" : "Next";
@@ -273,7 +277,10 @@
                 favBtn.setAttribute("aria-pressed", isFav ? "true" : "false");
                 favBtn.classList.toggle("btn-primary", isFav);
                 favBtn.classList.toggle("btn-secondary", !isFav);
-                favBtn.innerHTML = `${isFav ? "Favourited" : "Save to Favourites"} (<span id="fav-count-text">${data.favorites_count}</span>)`;
+                const labelSpan = favBtn.querySelector("span:last-child");
+                if (labelSpan) {
+                    labelSpan.innerHTML = `${isFav ? "Favourited" : "Save to Favourites"} (<span id="fav-count-text">${data.favorites_count}</span>)`;
+                }
                 setStatus(isFav ? "Saved to your favourites." : "Removed from favourites.");
             } catch (err) {
                 setStatus(err.message, true);

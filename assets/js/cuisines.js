@@ -11,10 +11,14 @@
     let activeRegion = app.getAttribute("data-initial-region") || "";
     let allCuisines = [];
 
+    const composerForm = document.getElementById("cuisine-composer-form");
     const searchInput = document.getElementById("cuisine-search");
     const dietSelect = document.getElementById("cuisine-diet");
     const categorySelect = document.getElementById("cuisine-category");
     const sortSelect = document.getElementById("cuisine-sort");
+    const quickDietBtns = document.querySelectorAll("[data-quick-diet]");
+    const paramsBtn = document.getElementById("cuisine-params-btn");
+    const paramsMenu = document.getElementById("cuisine-params-menu");
 
     const cuisinesSummary = document.getElementById("cuisines-summary");
     const cuisinesGrid = document.getElementById("cuisines-grid");
@@ -31,6 +35,13 @@
         if (d === "egg") return "diet-egg";
         if (d === "non-veg") return "diet-non-veg";
         return "diet-veg";
+    }
+
+    function syncQuickDietChips() {
+        const val = dietSelect.value;
+        quickDietBtns.forEach((btn) => {
+            btn.setAttribute("aria-pressed", btn.getAttribute("data-quick-diet") === val ? "true" : "false");
+        });
     }
 
     function renderCuisinesGrid() {
@@ -50,7 +61,7 @@
         }
 
         cuisinesGrid.innerHTML = filtered
-            .map((c) => {
+            .map((c, idx) => {
                 const isSelected = activeRegion.toLowerCase() === c.name.toLowerCase();
                 const diets = [];
                 if (c.diet_counts.veg) diets.push(`${c.diet_counts.veg} veg`);
@@ -58,9 +69,11 @@
                 if (c.diet_counts.egg) diets.push(`${c.diet_counts.egg} egg`);
                 if (c.diet_counts["non-veg"]) diets.push(`${c.diet_counts["non-veg"]} non-veg`);
                 const cats = (c.categories || []).map((cat) => `<span class="meta-tag">${escapeHtml(cat)}</span>`).join("");
+                const num = String(idx + 1).padStart(2, "0");
 
                 return `
                     <article class="cuisine-card ${isSelected ? "active" : ""}" data-region="${escapeHtml(c.name)}">
+                        <span class="mpt-feature-num" aria-hidden="true">${num}</span>
                         <a href="cuisines.php?region=${encodeURIComponent(c.name)}" class="select-cuisine-link" data-region="${escapeHtml(c.name)}" tabindex="-1">
                             <img class="recipe-card-img" src="${escapeHtml(c.image_url)}" alt="${escapeHtml(c.name)} cuisine" loading="lazy">
                         </a>
@@ -152,17 +165,12 @@
     function selectRegion(region) {
         activeRegion = region;
         const url = new URL(window.location.href);
-        if (region) {
-            url.searchParams.set("region", region);
-        } else {
-            url.searchParams.delete("region");
-        }
+        if (region) url.searchParams.set("region", region);
+        else url.searchParams.delete("region");
         window.history.replaceState({}, "", url.toString());
         renderCuisinesGrid();
         loadSelectedCuisineDishes();
-        if (region) {
-            selectedSection.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
+        if (region) selectedSection.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     async function init() {
@@ -170,12 +178,41 @@
             const data = await fetchJson("api/cuisines.php");
             allCuisines = data.cuisines || [];
             renderCuisinesGrid();
-            if (activeRegion) {
-                loadSelectedCuisineDishes();
-            }
+            if (activeRegion) loadSelectedCuisineDishes();
         } catch (err) {
             cuisinesGrid.innerHTML = `<div class="state-box" style="grid-column:1/-1;">${escapeHtml(err.message)}</div>`;
         }
+    }
+
+    if (paramsBtn && paramsMenu) {
+        paramsBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const open = paramsMenu.hidden;
+            paramsMenu.hidden = !open;
+            paramsBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        });
+        document.addEventListener("click", (e) => {
+            if (!paramsMenu.hidden && !paramsMenu.contains(e.target) && !paramsBtn.contains(e.target)) {
+                paramsMenu.hidden = true;
+                paramsBtn.setAttribute("aria-expanded", "false");
+            }
+        });
+    }
+
+    quickDietBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+            dietSelect.value = btn.getAttribute("data-quick-diet") || "all";
+            syncQuickDietChips();
+            if (activeRegion) loadSelectedCuisineDishes();
+        });
+    });
+
+    if (composerForm) {
+        composerForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            renderCuisinesGrid();
+            if (activeRegion) loadSelectedCuisineDishes();
+        });
     }
 
     cuisinesGrid.addEventListener("click", (e) => {
@@ -186,19 +223,16 @@
         if (region) selectRegion(region);
     });
 
-    if (clearSelectedBtn) {
-        clearSelectedBtn.addEventListener("click", () => selectRegion(""));
-    }
-
-    if (searchInput) {
-        searchInput.addEventListener("input", renderCuisinesGrid);
-    }
+    if (clearSelectedBtn) clearSelectedBtn.addEventListener("click", () => selectRegion(""));
+    if (searchInput) searchInput.addEventListener("input", renderCuisinesGrid);
 
     [dietSelect, categorySelect, sortSelect].forEach((sel) => {
         sel.addEventListener("change", () => {
+            syncQuickDietChips();
             if (activeRegion) loadSelectedCuisineDishes();
         });
     });
 
+    syncQuickDietChips();
     init();
 })();

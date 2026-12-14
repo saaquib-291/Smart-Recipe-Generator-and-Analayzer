@@ -579,21 +579,82 @@ html[data-theme="light"] .pixel-stack {
     padding: 0.15rem 0.35rem;
 }
 
-/* Smoked Glass Cards & Typography */
+/* Smoked Liquid-Glass Cards, Section Heads & Typography */
 .card,
-.composer-card {
+.composer-card,
+.mpt-glass {
     --mx: 50%;
     --my: 20%;
     position: relative;
     background:
-        radial-gradient(420px circle at var(--mx) var(--my), var(--sheen), transparent 58%),
+        radial-gradient(380px circle at var(--mx) var(--my), var(--sheen), transparent 60%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015)),
         var(--surface);
     backdrop-filter: blur(22px) saturate(145%);
     -webkit-backdrop-filter: blur(22px) saturate(145%);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 1.45rem;
+    border-radius: 22px;
+    padding: 1.5rem;
     box-shadow: inset 0 1px 0 var(--inner-highlight), var(--shadow-md);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color var(--transition), box-shadow var(--transition);
+}
+
+html[data-theme="light"] .card,
+html[data-theme="light"] .composer-card,
+html[data-theme="light"] .mpt-glass {
+    background:
+        radial-gradient(380px circle at var(--mx) var(--my), var(--sheen), transparent 60%),
+        var(--surface);
+}
+
+.mpt-sec-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 1rem;
+    margin: 0 auto 2.25rem;
+    max-width: 760px;
+}
+
+.mpt-lede {
+    max-width: 56ch;
+    font-size: clamp(15px, 1.25vw, 17px);
+    color: var(--text-muted);
+}
+
+.mpt-feature-num {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    font-size: 11.5px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.06em;
+    color: var(--text-light);
+    background: var(--surface-solid);
+    border: 1px solid var(--border);
+    padding: 2px 7px;
+    border-radius: 6px;
+    z-index: 2;
+}
+
+.mpt-progress {
+    height: 4px;
+    border-radius: 4px;
+    background: var(--surface-muted);
+    overflow: hidden;
+    width: 100%;
+}
+
+.mpt-progress span {
+    display: block;
+    width: 100%;
+    height: 4px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--a3), var(--a1));
+    transform-origin: 0 50%;
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 h1 {
@@ -1502,17 +1563,23 @@ input.mpt-input {
     min-width: 52px;
 }
 
-/* Cooking Mode Overlay */
+/* Cooking Mode Overlay (full-screen glass over WebGL sky) */
 .cooking-overlay {
     position: fixed;
     inset: 0;
     z-index: 95;
-    background: var(--bg);
+    background: rgba(5, 5, 6, 0.72);
+    backdrop-filter: blur(24px) saturate(140%);
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
     color: var(--text);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     padding: 1.5rem;
+}
+
+html[data-theme="light"] .cooking-overlay {
+    background: rgba(244, 245, 248, 0.82);
 }
 
 .cooking-overlay[hidden] {

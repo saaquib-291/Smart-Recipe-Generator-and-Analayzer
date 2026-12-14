@@ -14,25 +14,26 @@ $currentUser = requireAdmin($pdo, false);
 renderPageHead('Admin Panel', $currentUser, false);
 ?>
 <main class="container page-main" id="admin-app">
-    <div style="margin-bottom:1.5rem;">
-        <span class="kicker-tag" style="margin-bottom:0.6rem;">Protected Workspace</span>
-        <h1 class="pixel-heading pixel-heading-left" data-pixel-lines="Admin Studio" data-pixel-size="sm">
+    <section class="mpt-sec-head" style="padding-top:1rem;">
+        <span class="kicker-tag" data-picon="bolt">Protected Workspace</span>
+        <h1 class="pixel-heading" data-pixel-lines="Admin Studio">
             <span class="sr-only">Admin Management</span>
         </h1>
-        <p class="subtitle">Add, edit, and delete recipes, ingredients, and cooking steps.</p>
-    </div>
+        <p class="mpt-lede">Add, edit, and delete recipes, ingredients, and cooking steps.</p>
 
-    <div class="admin-tabs" role="tablist" aria-label="Admin sections">
-        <button type="button" class="btn btn-primary admin-tab" role="tab" aria-selected="true" data-tab="recipes">Recipes</button>
-        <button type="button" class="btn btn-secondary admin-tab" role="tab" aria-selected="false" data-tab="ingredients">Ingredients</button>
-        <button type="button" class="btn btn-secondary admin-tab" role="tab" aria-selected="false" data-tab="steps">Recipe Steps</button>
-    </div>
+        <div class="admin-tabs" role="tablist" aria-label="Admin sections" style="justify-content:center; margin-bottom:0;">
+            <button type="button" class="btn btn-primary admin-tab" role="tab" aria-selected="true" data-tab="recipes" data-picon="window"><span>Recipes</span></button>
+            <button type="button" class="btn btn-secondary admin-tab" role="tab" aria-selected="false" data-tab="ingredients" data-picon="bars"><span>Ingredients</span></button>
+            <button type="button" class="btn btn-secondary admin-tab" role="tab" aria-selected="false" data-tab="steps" data-picon="check"><span>Recipe Steps</span></button>
+        </div>
+    </section>
 
     <div id="admin-feedback" class="muted-text" style="margin-bottom:1rem;" aria-live="polite"></div>
 
     <!-- Recipes Tab -->
     <section id="tab-panel-recipes" class="grid-two" style="align-items:start;">
-        <div class="card">
+        <div class="mpt-glass">
+            <span class="mpt-feature-num" aria-hidden="true">01</span>
             <h2 id="recipe-form-title">Add Recipe</h2>
             <form id="admin-recipe-form" class="stack-form">
                 <input type="hidden" id="rec-id" value="0">
@@ -121,7 +122,8 @@ renderPageHead('Admin Panel', $currentUser, false);
             </form>
         </div>
 
-        <div class="card table-wrap">
+        <div class="mpt-glass table-wrap">
+            <span class="mpt-feature-num" aria-hidden="true">02</span>
             <h2>Existing Recipes</h2>
             <table style="margin-top:0.75rem;">
                 <thead>
@@ -138,7 +140,8 @@ renderPageHead('Admin Panel', $currentUser, false);
 
     <!-- Ingredients Tab -->
     <section id="tab-panel-ingredients" class="grid-two" style="align-items:start;" hidden>
-        <div class="card">
+        <div class="mpt-glass">
+            <span class="mpt-feature-num" aria-hidden="true">01</span>
             <h2 id="ing-form-title">Add Ingredient</h2>
             <form id="admin-ing-form" class="stack-form">
                 <input type="hidden" id="ing-id" value="0">
@@ -213,7 +216,8 @@ renderPageHead('Admin Panel', $currentUser, false);
             </form>
         </div>
 
-        <div class="card table-wrap">
+        <div class="mpt-glass table-wrap">
+            <span class="mpt-feature-num" aria-hidden="true">02</span>
             <h2>Ingredients Catalog</h2>
             <table style="margin-top:0.75rem;">
                 <thead>
@@ -229,7 +233,7 @@ renderPageHead('Admin Panel', $currentUser, false);
     </section>
 
     <!-- Steps Tab -->
-    <section id="tab-panel-steps" class="card" hidden>
+    <section id="tab-panel-steps" class="mpt-glass" hidden>
         <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:1rem;">
             <div>
                 <h2>Manage Recipe Steps</h2>

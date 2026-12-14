@@ -99,9 +99,13 @@
     );
 
     function layoutPixels(text) {
+        const normalized = String(text || "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/[\u2013\u2014]/g, "-");
         const glyphs = [];
         let x = 0;
-        for (const ch of text) {
+        for (const ch of normalized) {
             const g = GLYPHS[ch] || GLYPHS[ch.toUpperCase()];
             if (!g) {
                 x += 3;
@@ -582,7 +586,7 @@ void main(){
     // Card pointer-tracking sheen + 3D tilt (perspective 900px)
     function initGlassTilt() {
         document.addEventListener("pointermove", (e) => {
-            const card = e.target.closest(".card, .recipe-card, .cuisine-card, .mpt-composer");
+            const card = e.target.closest(".card, .mpt-glass, .recipe-card, .cuisine-card, .mpt-composer");
             if (!card) return;
             const r = card.getBoundingClientRect();
             if (r.width <= 0 || r.height <= 0) return;
@@ -592,26 +596,15 @@ void main(){
             card.style.setProperty("--mx", `${mx.toFixed(1)}%`);
             card.style.setProperty("--my", `${my.toFixed(1)}%`);
 
-            if (!reducedMotion && e.pointerType === "mouse" && !card.classList.contains("mpt-composer")) {
+            if (!reducedMotion && e.pointerType === "mouse" && card.matches(".recipe-card, .cuisine-card, .mpt-tilt")) {
                 const x = (e.clientX - r.left) / r.width - 0.5;
                 const y = (e.clientY - r.top) / r.height - 0.5;
                 card.style.transform = `perspective(900px) rotateX(${(-y * 5.5).toFixed(2)}deg) rotateY(${(x * 5.5).toFixed(2)}deg) translateY(-2px)`;
             }
         });
 
-        document.addEventListener(
-            "pointerleave",
-            (e) => {
-                if (!(e.target instanceof Element)) return;
-                if (e.target.matches(".recipe-card, .cuisine-card")) {
-                    e.target.style.transform = "";
-                }
-            },
-            true
-        );
-
         document.addEventListener("pointerout", (e) => {
-            const card = e.target.closest && e.target.closest(".recipe-card, .cuisine-card");
+            const card = e.target.closest && e.target.closest(".recipe-card, .cuisine-card, .mpt-tilt");
             if (!card) return;
             if (!e.relatedTarget || !card.contains(e.relatedTarget)) {
                 card.style.transform = "";

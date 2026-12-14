@@ -1,13 +1,6 @@
 <?php
 /**
- * Recipe Detail Page
- * - Image, name, region, diet type, difficulty, prep and cook time
- * - Servings selector scaling ingredient quantities
- * - Ingredients marking what user has vs. what is missing
- * - Numbered steps with optional timers
- * - Cooking Mode overlay (one large step at a time with Previous/Next)
- * - Favourite & Share buttons
- * - Similar dishes at the bottom
+ * Recipe Detail Page (Mosaic Glass Edition)
  */
 
 declare(strict_types=1);
@@ -35,10 +28,12 @@ if (!$recipeRow) {
     renderPageHead('Recipe Not Found', $currentUser, false);
     ?>
     <main class="container page-main">
-        <div class="state-box">
-            <h1>Recipe not found</h1>
+        <div class="mpt-glass state-box">
+            <h1 class="pixel-heading" data-pixel-lines="Not Found" data-pixel-size="sm">
+                <span class="sr-only">Recipe not found</span>
+            </h1>
             <p class="subtitle">The dish you requested does not exist or may have been removed.</p>
-            <p style="margin-top:1rem;"><a href="index.php" class="btn btn-primary">Back to Home</a></p>
+            <p style="margin-top:1.25rem;"><a href="index.php" class="btn btn-primary">Back to Home</a></p>
         </div>
     </main>
     <?php
@@ -83,7 +78,7 @@ $recipe = hydrateRecipeRow(
     $favMap[$recipeId] ?? 0
 );
 
-// Compute Similar Dishes (matching region, diet_type, or overlapping ingredients)
+// Similar Dishes
 $otherRows = $pdo->prepare(
     'SELECT r.*, COUNT(f.id) AS fav_count
      FROM recipes r
@@ -133,19 +128,6 @@ usort($similarScored, static function (array $a, array $b): int {
 });
 $similarRecipes = array_map(static fn (array $s): array => $s['recipe'], array_slice($similarScored, 0, 4));
 
-// Nutrition per base recipe & per serving (powered by existing nutrition data)
-$totalKcal = 0.0;
-$totalProtein = 0.0;
-$totalCarbs = 0.0;
-$totalFat = 0.0;
-foreach ($recipe['ingredients'] as $ing) {
-    $factor = ((float) $ing['grams_approx']) / 100.0;
-    $totalKcal += $factor * $ing['calories_per_100g'];
-    $totalProtein += $factor * $ing['protein_per_100g'];
-    $totalCarbs += $factor * $ing['carbs_per_100g'];
-    $totalFat += $factor * $ing['fat_per_100g'];
-}
-
 renderPageHead($recipe['title'], $currentUser, false);
 ?>
 <main
@@ -157,57 +139,63 @@ renderPageHead($recipe['title'], $currentUser, false);
     data-authenticated="<?= $currentUser !== null ? '1' : '0' ?>"
     data-steps="<?= e(json_encode($recipe['steps'], JSON_UNESCAPED_UNICODE)) ?>"
 >
-    <article class="card recipe-hero">
+    <article class="mpt-glass recipe-hero">
         <img
             src="<?= e($recipe['image_url']) ?>"
             alt="<?= e($recipe['title']) ?>"
             class="recipe-hero-img"
         >
         <div>
-            <div class="meta-row" style="margin-bottom:0.6rem;">
+            <div class="meta-row" style="margin-bottom:0.85rem;">
+                <span class="kicker-tag" data-picon="spark"><?= e($recipe['region']) ?> · <?= e($recipe['category']) ?></span>
                 <span class="meta-tag diet-<?= e($recipe['diet_type']) ?>"><?= e($recipe['diet_type']) ?></span>
-                <span class="meta-tag"><?= e($recipe['region']) ?></span>
                 <span class="meta-tag"><?= e($recipe['difficulty']) ?></span>
-                <span class="meta-tag">Prep: <?= $recipe['prep_time_min'] ?> min</span>
-                <span class="meta-tag">Cook: <?= $recipe['cook_time_min'] ?> min</span>
-                <span class="meta-tag">Total: <?= $recipe['total_time_min'] ?> min</span>
             </div>
 
             <h1><?= e($recipe['title']) ?></h1>
             <p class="subtitle"><?= e($recipe['description']) ?></p>
 
-            <div class="meta-row" style="margin-top:0.85rem;">
-                <span class="meta-tag"><?= round($totalKcal / max(1, $recipe['servings'])) ?> kcal / serving</span>
-                <span class="meta-tag">P <?= round($totalProtein / max(1, $recipe['servings']), 1) ?>g</span>
-                <span class="meta-tag">C <?= round($totalCarbs / max(1, $recipe['servings']), 1) ?>g</span>
-                <span class="meta-tag">F <?= round($totalFat / max(1, $recipe['servings']), 1) ?>g</span>
+            <div class="meta-row" style="margin-top:1rem;">
+                <span class="meta-tag">Prep: <?= $recipe['prep_time_min'] ?> min</span>
+                <span class="meta-tag">Cook: <?= $recipe['cook_time_min'] ?> min</span>
+                <span class="meta-tag">Total: <?= $recipe['total_time_min'] ?> min</span>
+                <span class="meta-tag"><?= $recipe['calories_per_serving'] ?> kcal / serving</span>
+                <span class="meta-tag">P <?= $recipe['protein_per_serving'] ?>g</span>
+                <span class="meta-tag">C <?= $recipe['carbs_per_serving'] ?>g</span>
+                <span class="meta-tag">F <?= $recipe['fat_per_serving'] ?>g</span>
             </div>
 
             <div class="recipe-actions">
-                <button type="button" class="btn btn-primary" id="start-cooking-mode">
-                    Cooking Mode
+                <button type="button" class="btn btn-primary" id="start-cooking-mode" data-picon="bolt">
+                    <span>Cooking Mode</span>
                 </button>
                 <button
                     type="button"
                     class="btn <?= $isFavorite ? 'btn-primary' : 'btn-secondary' ?>"
                     id="favorite-toggle-btn"
                     aria-pressed="<?= $isFavorite ? 'true' : 'false' ?>"
+                    data-picon="eye"
                 >
-                    <?= $isFavorite ? 'Favourited' : 'Save to Favourites' ?> (<span id="fav-count-text"><?= $recipe['favorites_count'] ?></span>)
+                    <span><?= $isFavorite ? 'Favourited' : 'Save to Favourites' ?> (<span id="fav-count-text"><?= $recipe['favorites_count'] ?></span>)</span>
                 </button>
-                <button type="button" class="btn btn-secondary" id="share-recipe-btn">
-                    Share
+                <button type="button" class="btn btn-secondary" id="share-recipe-btn" data-picon="arrow">
+                    <span>Share</span>
                 </button>
             </div>
-            <div id="recipe-action-status" class="muted-text" style="margin-top:0.5rem;" aria-live="polite"></div>
+            <div id="recipe-action-status" class="muted-text" style="margin-top:0.65rem;" aria-live="polite"></div>
         </div>
     </article>
 
     <div class="recipe-layout">
         <!-- Ingredients Panel -->
-        <section class="card" aria-labelledby="ingredients-heading">
+        <section class="mpt-glass" aria-labelledby="ingredients-heading">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
-                <h2 id="ingredients-heading">Ingredients</h2>
+                <div>
+                    <span class="kicker-tag" style="margin-bottom:0.5rem;">Pantry Check</span>
+                    <h2 id="ingredients-heading" class="pixel-heading pixel-heading-left" data-pixel-lines="Ingredients" data-pixel-size="sm">
+                        <span class="sr-only">Ingredients</span>
+                    </h2>
+                </div>
                 <div class="servings-control">
                     <label for="servings-input" class="muted-text">Servings</label>
                     <button type="button" id="servings-minus" aria-label="Decrease servings">-</button>
@@ -217,7 +205,7 @@ renderPageHead($recipe['title'], $currentUser, false);
             </div>
 
             <?php if ($currentUser === null): ?>
-                <p class="muted-text" style="margin-top:0.5rem;">
+                <p class="muted-text" style="margin-top:0.65rem;">
                     <a href="login.php?next=<?= urlencode('recipe.php?id=' . $recipe['id']) ?>">Sign in</a> to mark ingredients you already have in your pantry.
                 </p>
             <?php endif; ?>
@@ -259,15 +247,18 @@ renderPageHead($recipe['title'], $currentUser, false);
         </section>
 
         <!-- Steps Panel -->
-        <section class="card" aria-labelledby="steps-heading">
-            <h2 id="steps-heading">Instructions</h2>
+        <section class="mpt-glass" aria-labelledby="steps-heading">
+            <span class="kicker-tag" style="margin-bottom:0.5rem;">Method</span>
+            <h2 id="steps-heading" class="pixel-heading pixel-heading-left" data-pixel-lines="Instructions" data-pixel-size="sm">
+                <span class="sr-only">Instructions</span>
+            </h2>
             <ol class="steps-list" id="recipe-steps-list">
                 <?php foreach ($recipe['steps'] as $step):
                     $secs = $step['timer_seconds'];
                     ?>
                     <li class="step-card" data-step-number="<?= (int) $step['step_number'] ?>" data-timer-seconds="<?= $secs !== null ? (int) $secs : '' ?>">
                         <div class="step-head">
-                            <span class="step-num">Step <?= (int) $step['step_number'] ?></span>
+                            <span class="step-num">Step <?= str_pad((string) $step['step_number'], 2, '0', STR_PAD_LEFT) ?></span>
                             <?php if ($secs !== null && $secs > 0):
                                 $mins = intdiv((int) $secs, 60);
                                 $rem = (int) $secs % 60;
@@ -290,9 +281,12 @@ renderPageHead($recipe['title'], $currentUser, false);
     <!-- Similar Dishes -->
     <?php if (!empty($similarRecipes)): ?>
         <section class="discover-section" aria-labelledby="similar-heading">
-            <div>
-                <h2 id="similar-heading">Similar Dishes</h2>
-                <p class="subtitle">More recipes with matching region, diet type, or key ingredients.</p>
+            <div class="mpt-sec-head" style="margin-bottom:1.25rem;">
+                <span class="kicker-tag" data-picon="spark">Recommendations</span>
+                <h2 id="similar-heading" class="pixel-heading" data-pixel-lines="Similar Dishes" data-pixel-size="sm">
+                    <span class="sr-only">Similar Dishes</span>
+                </h2>
+                <p class="mpt-lede">More dishes sharing this region, diet type, or key ingredients.</p>
             </div>
             <div class="recipe-grid">
                 <?php foreach ($similarRecipes as $sim): ?>
@@ -318,22 +312,28 @@ renderPageHead($recipe['title'], $currentUser, false);
     <?php endif; ?>
 </main>
 
-<!-- Cooking Mode Overlay -->
+<!-- Glass Cooking Mode Overlay -->
 <div class="cooking-overlay" id="cooking-overlay" role="dialog" aria-modal="true" aria-labelledby="cooking-step-label" hidden>
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem;">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; max-width:720px; width:100%; margin:0 auto;">
         <div>
             <strong><?= e($recipe['title']) ?></strong>
             <span class="muted-text" id="cooking-step-label" style="margin-left:0.5rem;">Step 1</span>
         </div>
-        <button type="button" class="btn btn-secondary" id="cooking-exit-btn">Exit Cooking Mode</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="cooking-exit-btn">Exit Cooking Mode</button>
     </div>
 
-    <div class="cooking-body">
-        <p class="cooking-step-text" id="cooking-step-text"></p>
-        <div id="cooking-timer-wrap" class="timer-box" style="justify-content:center;" hidden>
-            <span class="timer-readout" id="cooking-timer-readout">00:00</span>
-            <button type="button" class="btn btn-primary" id="cooking-timer-toggle">Start timer</button>
-            <button type="button" class="btn btn-secondary" id="cooking-timer-reset">Reset</button>
+    <div class="mpt-composer" style="margin:auto; width:min(720px, 100%); padding:2rem;">
+        <span class="mpt-sheen" aria-hidden="true"></span>
+        <div class="mpt-progress" aria-hidden="true" style="margin-bottom:1.5rem;">
+            <span id="cooking-progress-bar" style="transform:scaleX(0.25);"></span>
+        </div>
+        <div class="cooking-body">
+            <p class="cooking-step-text" id="cooking-step-text"></p>
+            <div id="cooking-timer-wrap" class="timer-box" style="justify-content:center;" hidden>
+                <span class="timer-readout" id="cooking-timer-readout">00:00</span>
+                <button type="button" class="btn btn-primary" id="cooking-timer-toggle">Start timer</button>
+                <button type="button" class="btn btn-secondary" id="cooking-timer-reset">Reset</button>
+            </div>
         </div>
     </div>
 
