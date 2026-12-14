@@ -91,39 +91,146 @@ require_once __DIR__ . '/config/config.php';
             </section>
         </section>
 
-        <!-- Generator Placeholder (Phase 2) -->
+        <!-- Recipe Generator (Phase 2) -->
         <section id="view-generator" class="view-section" hidden>
             <div class="page-head">
                 <div>
                     <h1>Recipe Generator</h1>
-                    <p class="subtitle">Match available pantry ingredients against the recipe database.</p>
+                    <p class="subtitle">Add the ingredients you have on hand to find recipes you can make and see substitution options.</p>
+                </div>
+                <div class="summary-stats" aria-label="Pantry summary">
+                    <span><strong id="pantry-count">0</strong> selected</span>
                 </div>
             </div>
-            <div class="panel-box">
-                <h2>Phase 2 Module</h2>
-                <p>
-                    This module will accept a list of ingredients on hand, calculate ingredient match percentages,
-                    rank viable dishes, and recommend ingredient substitutions where items are missing.
-                </p>
-                <button type="button" class="btn btn-primary switch-to-catalog">Return to Catalog</button>
+
+            <div class="generator-box">
+                <form id="pantry-form" class="pantry-input-row" autocomplete="off">
+                    <div class="autocomplete-wrap">
+                        <label for="pantry-input" class="sr-only">Add an ingredient</label>
+                        <input
+                            type="text"
+                            id="pantry-input"
+                            placeholder="Type an ingredient (e.g., Egg, Tomato, Paneer) or comma-separated list..."
+                        >
+                        <div id="pantry-suggestions" class="suggestions-menu" hidden role="listbox"></div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add</button>
+                    <button type="button" id="pantry-clear-btn" class="btn btn-secondary">Clear</button>
+                </form>
+
+                <div class="preset-row">
+                    <span class="muted-text">Quick fill:</span>
+                    <button type="button" class="text-btn preset-btn" data-items="Egg,Onion,Tomato,Butter">Omelette basics</button>
+                    <button type="button" class="text-btn preset-btn" data-items="Pasta,Tomato,Garlic,Onion,Olive Oil">Pasta pantry</button>
+                    <button type="button" class="text-btn preset-btn" data-items="Rice,Carrot,Bell Pepper,Onion,Garlic,Soy Sauce,Olive Oil">Fried rice</button>
+                    <button type="button" class="text-btn preset-btn" data-items="Spinach,Paneer,Onion,Tomato,Garlic,Ginger,Cumin,Turmeric,Olive Oil">Indian skillet</button>
+                </div>
+
+                <div id="pantry-tags" class="pantry-tags" aria-live="polite"></div>
+
+                <div class="generator-filters">
+                    <select id="gen-max-time" aria-label="Maximum cooking time">
+                        <option value="0">Any Time</option>
+                        <option value="15">Under 15 min</option>
+                        <option value="25">Under 25 min</option>
+                        <option value="40">Under 40 min</option>
+                    </select>
+
+                    <select id="gen-diet" aria-label="Dietary preference">
+                        <option value="all">All Diets</option>
+                        <option value="vegetarian">Vegetarian</option>
+                        <option value="vegan">Vegan</option>
+                        <option value="gluten-free">Gluten-Free</option>
+                        <option value="dairy-free">Dairy-Free</option>
+                        <option value="high-protein">High-Protein</option>
+                    </select>
+
+                    <select id="gen-difficulty" aria-label="Difficulty level">
+                        <option value="all">All Levels</option>
+                        <option value="Easy">Easy</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Hard">Hard</option>
+                    </select>
+
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="gen-only-ready">
+                        <span>Ready to cook only</span>
+                    </label>
+                </div>
+
+                <details class="quick-pick-details">
+                    <summary>Pick from tracked ingredients</summary>
+                    <div id="quick-pantry-list" class="ingredient-list"></div>
+                </details>
             </div>
+
+            <div class="results-meta">
+                <span id="generator-summary">Add at least one ingredient above to generate matching recipes.</span>
+            </div>
+
+            <div id="generator-grid" class="recipe-grid" aria-live="polite"></div>
         </section>
 
-        <!-- Analyzer Placeholder (Phase 3) -->
+        <!-- Recipe Analyzer (Phase 3) -->
         <section id="view-analyzer" class="view-section" hidden>
             <div class="page-head">
                 <div>
                     <h1>Recipe Analyzer</h1>
-                    <p class="subtitle">Estimate nutritional values, allergens, and scaled ingredient quantities.</p>
+                    <p class="subtitle">Compute nutrition per serving, detect allergens, and scale ingredient quantities.</p>
+                </div>
+                <div class="mode-switch" role="tablist" aria-label="Analyzer mode">
+                    <button type="button" class="mode-btn active" data-analyzer-mode="catalog">Catalog Recipe</button>
+                    <button type="button" class="mode-btn" data-analyzer-mode="custom">Custom Recipe</button>
                 </div>
             </div>
-            <div class="panel-box">
-                <h2>Phase 3 Module</h2>
-                <p>
-                    This module will compute calories and macronutrients per serving, detect common allergens
-                    (dairy, gluten, eggs, soy, peanuts), and scale ingredient amounts by serving count.
-                </p>
-                <button type="button" class="btn btn-primary switch-to-catalog">Return to Catalog</button>
+
+            <div class="analyzer-controls">
+                <form id="analyzer-catalog-form" class="analyzer-form-row">
+                    <div class="field-grow">
+                        <label for="analyzer-recipe-select" class="field-label">Select Recipe</label>
+                        <select id="analyzer-recipe-select">
+                            <option value="">Loading recipes...</option>
+                        </select>
+                    </div>
+                    <div class="field-compact">
+                        <label for="analyzer-servings" class="field-label">Servings</label>
+                        <input type="number" id="analyzer-servings" min="1" max="20" value="2">
+                    </div>
+                    <div class="field-action">
+                        <button type="submit" class="btn btn-primary">Analyze</button>
+                    </div>
+                </form>
+
+                <form id="analyzer-custom-form" class="custom-analyzer-form" hidden>
+                    <div class="analyzer-form-row">
+                        <div class="field-grow">
+                            <label for="custom-recipe-title" class="field-label">Recipe Title</label>
+                            <input type="text" id="custom-recipe-title" placeholder="e.g., High-Protein Paneer Scramble">
+                        </div>
+                        <div class="field-compact">
+                            <label for="custom-recipe-servings" class="field-label">Servings</label>
+                            <input type="number" id="custom-recipe-servings" min="1" max="20" value="2">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="custom-ingredients-text" class="field-label">Ingredients (one per line with quantity &amp; unit)</label>
+                        <textarea
+                            id="custom-ingredients-text"
+                            rows="5"
+                            placeholder="200 g Paneer&#10;2 medium Tomato&#10;1 medium Onion&#10;1 tbsp Olive Oil&#10;3 cloves Garlic"
+                        ></textarea>
+                    </div>
+
+                    <div class="custom-actions">
+                        <button type="submit" class="btn btn-primary">Analyze Custom Recipe</button>
+                        <button type="button" id="load-sample-custom" class="btn btn-secondary">Load Sample</button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="analyzer-output" aria-live="polite">
+                <div class="empty-state">Select a recipe or enter custom ingredients above to view the analysis report.</div>
             </div>
         </section>
     </main>

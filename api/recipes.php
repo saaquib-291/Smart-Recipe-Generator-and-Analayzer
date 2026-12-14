@@ -1,6 +1,6 @@
 <?php
 /**
- * Recipes Catalog Endpoint (Phase 1)
+ * Recipes Catalog Endpoint
  * GET /api/recipes.php
  * GET /api/recipes.php?id=1
  * GET /api/recipes.php?q=...&cuisine=...&diet=...&difficulty=...
@@ -9,64 +9,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../config/db.php';
-
-function fetchRecipeIngredientsMap(PDO $pdo, array $recipeIds): array
-{
-    if (empty($recipeIds)) {
-        return [];
-    }
-
-    $placeholders = implode(',', array_fill(0, count($recipeIds), '?'));
-    $sql = "SELECT ri.recipe_id, ri.quantity, ri.unit, ri.grams_approx, ri.is_optional,
-                   i.id AS ingredient_id, i.name, i.category, i.calories_per_100g,
-                   i.protein_per_100g, i.carbs_per_100g, i.fat_per_100g, i.allergen, i.dietary_flag
-            FROM recipe_ingredients ri
-            INNER JOIN ingredients i ON i.id = ri.ingredient_id
-            WHERE ri.recipe_id IN ({$placeholders})
-            ORDER BY ri.is_optional ASC, ri.id ASC";
-
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute($recipeIds);
-
-    $map = [];
-    foreach ($stmt->fetchAll() as $row) {
-        $rid = (int) $row['recipe_id'];
-        $map[$rid][] = [
-            'ingredient_id' => (int) $row['ingredient_id'],
-            'name' => $row['name'],
-            'category' => $row['category'],
-            'quantity' => (float) $row['quantity'],
-            'unit' => $row['unit'],
-            'grams_approx' => (float) $row['grams_approx'],
-            'is_optional' => (bool) $row['is_optional'],
-            'allergen' => $row['allergen'],
-            'dietary_flag' => $row['dietary_flag'],
-        ];
-    }
-    return $map;
-}
-
-function hydrateRecipeRow(array $row, array $ingredients): array
-{
-    $tags = array_values(array_filter(array_map('trim', explode(',', (string) $row['dietary_tags']))));
-    return [
-        'id' => (int) $row['id'],
-        'title' => $row['title'],
-        'slug' => $row['slug'],
-        'description' => $row['description'],
-        'cuisine' => $row['cuisine'],
-        'category' => $row['category'],
-        'prep_time_min' => (int) $row['prep_time_min'],
-        'cook_time_min' => (int) $row['cook_time_min'],
-        'total_time_min' => (int) $row['prep_time_min'] + (int) $row['cook_time_min'],
-        'servings' => (int) $row['servings'],
-        'difficulty' => $row['difficulty'],
-        'dietary_tags' => $tags,
-        'instructions' => json_decode((string) $row['instructions_json'], true) ?: [],
-        'image_emoji' => $row['image_emoji'],
-        'ingredients' => $ingredients,
-    ];
-}
+require_once __DIR__ . '/../includes/recipe_helpers.php';
 
 try {
     $pdo = Database::getConnection();
@@ -152,4 +95,3 @@ try {
 } catch (Throwable $e) {
     jsonResponse(['status' => 'error', 'message' => $e->getMessage()], 500);
 }
-
