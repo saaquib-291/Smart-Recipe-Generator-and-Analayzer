@@ -29,7 +29,8 @@ This document summarizes the technical architecture, database abstraction, UI sy
   - Reusable toast notifications via `window.SRG.toast()` and a compact rounded-square `#no-results-modal` with `big-x` pixel art.
 - **Page-Specific Layouts:**
   - `recipe.php`: Two-column split (`.recipe-split`) with sticky left dish photograph (`.recipe-stage-left`), unboxed floating overview header (`.recipe-floating-header`), right-column Ingredients & Instructions panels, and horizontally scrolling `.similar-rail`.
-  - `profile.php`: Unboxed two-column layout (`.profile-plain-section`) rendering Account & Diet Preference and Saved Ingredients plainly on the page, with `#go-suggest-btn` inside the Saved Ingredients section.
+  - `profile.php`: Stacked unboxed layout with top-pinned `#go-suggest-btn`, horizontal `.profile-kv-row` account/diet fields (auto-saved via `api/profile.php` on input/change), `.profile-divider`, and Saved Ingredients below.
+  - **Animated SVG Pixel Art (`assets/js/mosaic-ui.js`, `assets/css/style.css`):** Multi-frame CSS-stepped SVG pixel sprites (`window.MosaicUI.hydratePixelArt()`) rendered across empty and 404 states (`dog-wag`, `heart-bowl`, `pantry-crate`, `pan-sizzle`, `empty-plate`).
 
 ## 4. Verification Checklist
 

@@ -12,9 +12,9 @@
   - **Dedicated Results (`results.php`):** Paginated full/partial match results with URL-synced filter refinement and a compact rounded-square `#no-results-modal` popover when zero matches are found.
   - **World Cuisines (`cuisines.php`):** Interactive directory of all 30 cuisines with search, diet quick-chips, parameter filters, and per-cuisine dish inspection.
   - **Split Recipe View (`recipe.php`):** Sticky left dish photograph paired with scrolling right-column content (unboxed floating title/metadata header, boxed taxonomy/nutrition tags, pantry availability check with dynamic servings scaling, step timers, full-screen Cooking Mode, Favourites, Web Share/clipboard copy, and horizontally scrolling Similar Dishes rail).
-  - **Profile (`profile.php`):** Unboxed, page-native Account & Diet Preference form paired with Saved Ingredients (categorized alias-aware autocomplete and `Suggest recipes from my pantry` action).
+  - **Profile (`profile.php`):** Unboxed stacked layout with top-pinned `Suggest recipes from my pantry` CTA, horizontal `Name` / `Email` / `Default Diet Preference` rows that auto-save on input/change, horizontal section divider, and `Saved Ingredients` below with alias-aware autocomplete.
   - **History, Favourites & Admin (`history.php`, `favourites.php`, `admin.php`):** Recently viewed log (newest first, single/bulk clear), saved favourites, and role-protected Admin CRUD for recipes, ingredients, and steps.
-  - **Navigation, Themes & Polish:** No top navbar; sculpted top-right floating profile menu with Dark/Light mode and Ember/Ice accent switchers, contextual top-left Home/Back buttons on inner pages, toast notifications, and theme-matched custom scrollbars.
+  - **Navigation, Themes & Animated Pixel Art:** No top navbar; sculpted top-right floating profile menu with Dark/Light mode and Ember/Ice accent switchers, contextual top-left Home/Back buttons on inner pages, toast notifications, theme-matched custom scrollbars, and animated SVG pixel art scenes across empty states (`dog-wag` on empty History, `heart-bowl` on empty Favourites, `pantry-crate` on empty pantry, `pan-sizzle` on empty results, and `empty-plate` on missing recipes).
 
 ## Requirements
 

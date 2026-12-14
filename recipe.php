@@ -32,6 +32,7 @@ if (!$recipeRow) {
     ?>
     <main class="container page-main">
         <div class="mpt-glass state-box">
+            <div class="pixel-art-stage" data-pixel-art="empty-plate" aria-hidden="true"></div>
             <h1 class="pixel-heading" data-pixel-lines="Not Found" data-pixel-size="sm">
                 <span class="sr-only">Recipe not found</span>
             </h1>

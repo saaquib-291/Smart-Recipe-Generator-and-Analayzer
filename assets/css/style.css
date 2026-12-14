@@ -2061,9 +2061,13 @@ html[data-theme="light"] .ingredient-check-item.missing-item {
     min-width: 48px;
 }
 
-/* Plain Unboxed Profile Layout */
-.profile-plain-grid {
-    gap: 3rem;
+/* Stacked Unboxed Profile Layout & Pixel Art Sprites */
+.profile-stack {
+    max-width: 860px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
 }
 
 .profile-plain-section {
@@ -2075,16 +2079,163 @@ html[data-theme="light"] .ingredient-check-item.missing-item {
     border-bottom: 1px solid var(--border);
 }
 
-.profile-pantry-actions {
-    margin-top: 1rem;
+.profile-head-row {
     display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
     flex-wrap: wrap;
-    gap: 0.65rem;
+}
+
+.profile-autosave-status {
+    font-size: 0.82rem;
+    font-weight: 600;
+    min-height: 1.2em;
+    white-space: nowrap;
+}
+
+.profile-kv-list {
+    margin-top: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+}
+
+.profile-kv-row {
+    display: grid;
+    grid-template-columns: 210px minmax(0, 1fr);
+    align-items: center;
+    gap: 1rem;
+}
+
+.profile-kv-row label {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.profile-divider {
+    border: 0;
+    border-top: 1px solid var(--border-strong);
+    margin: 0.25rem 0;
+    width: 100%;
+}
+
+.profile-empty-plain {
+    margin-top: 1.35rem;
+    display: flex;
+    align-items: center;
+    gap: 1.15rem;
+    flex-wrap: wrap;
 }
 
 .profile-empty-note {
-    margin-top: 1rem;
     font-size: 0.92rem;
+}
+
+/* Animated SVG Pixel Art Scenes */
+.pixel-art-stage {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 0.85rem;
+    color: var(--text);
+}
+
+.profile-empty-plain .pixel-art-stage {
+    margin: 0;
+}
+
+.pixel-art-svg {
+    display: block;
+    shape-rendering: crispEdges;
+    overflow: visible;
+    filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.24));
+}
+
+.px-cell-ink {
+    fill: currentColor;
+}
+
+.px-cell-a {
+    fill: var(--a2);
+}
+
+.px-cell-s {
+    fill: var(--a1);
+}
+
+.px-cell-d {
+    fill: var(--text-light);
+}
+
+.px-cell-g {
+    fill: var(--success);
+}
+
+.px-cell-w {
+    fill: var(--bg);
+}
+
+.px-art-frame {
+    opacity: 0;
+}
+
+.px-art-frame-0 {
+    opacity: 1;
+}
+
+.pixel-art-frames-2 .px-art-frame-0 {
+    animation: pxCycle2A var(--px-art-speed, 1.1s) steps(1, end) infinite;
+}
+
+.pixel-art-frames-2 .px-art-frame-1 {
+    animation: pxCycle2B var(--px-art-speed, 1.1s) steps(1, end) infinite;
+}
+
+.pixel-art-frames-3 .px-art-frame-0 {
+    animation: pxCycle3A var(--px-art-speed, 0.72s) steps(1, end) infinite;
+}
+
+.pixel-art-frames-3 .px-art-frame-1 {
+    animation: pxCycle3B var(--px-art-speed, 0.72s) steps(1, end) infinite;
+}
+
+.pixel-art-frames-3 .px-art-frame-2 {
+    animation: pxCycle3C var(--px-art-speed, 0.72s) steps(1, end) infinite;
+}
+
+@keyframes pxCycle2A {
+    0%, 49.9% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+}
+
+@keyframes pxCycle2B {
+    0%, 49.9% { opacity: 0; }
+    50%, 100% { opacity: 1; }
+}
+
+@keyframes pxCycle3A {
+    0%, 33.2% { opacity: 1; }
+    33.3%, 100% { opacity: 0; }
+}
+
+@keyframes pxCycle3B {
+    0%, 33.2% { opacity: 0; }
+    33.3%, 66.5% { opacity: 1; }
+    66.6%, 100% { opacity: 0; }
+}
+
+@keyframes pxCycle3C {
+    0%, 66.5% { opacity: 0; }
+    66.6%, 100% { opacity: 1; }
+}
+
+@media (max-width: 640px) {
+    .profile-kv-row {
+        grid-template-columns: 1fr;
+        gap: 0.4rem;
+    }
 }
 
 /* Horizontal Scrolling Similar Dishes Rail */

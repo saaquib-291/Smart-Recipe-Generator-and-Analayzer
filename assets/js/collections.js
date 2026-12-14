@@ -18,8 +18,11 @@
         grid.className = "";
         if (clearForm) clearForm.hidden = true;
         grid.innerHTML = kind === "history"
-            ? `<div class="state-box"><p>No viewing history yet. Open any dish from Home to see it appear here.</p><p style="margin-top:1rem;"><a href="index.php" class="btn btn-primary">Explore dishes</a></p></div>`
-            : `<div class="state-box"><p>You have not saved any favourite recipes yet.</p><p style="margin-top:1rem;"><a href="index.php" class="btn btn-primary">Browse recipes</a></p></div>`;
+            ? `<div class="state-box"><div class="pixel-art-stage" data-pixel-art="dog-wag" aria-hidden="true"></div><p>No viewing history yet. Open any dish from Home to see it appear here.</p><p style="margin-top:1rem;"><a href="index.php" class="btn btn-primary">Explore dishes</a></p></div>`
+            : `<div class="state-box"><div class="pixel-art-stage" data-pixel-art="heart-bowl" aria-hidden="true"></div><p>You have not saved any favourite recipes yet.</p><p style="margin-top:1rem;"><a href="index.php" class="btn btn-primary">Browse recipes</a></p></div>`;
+        if (window.MosaicUI && typeof window.MosaicUI.hydratePixelArt === "function") {
+            window.MosaicUI.hydratePixelArt(grid);
+        }
     }
 
     if (clearForm) {

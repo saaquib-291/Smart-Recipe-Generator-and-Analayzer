@@ -69,6 +69,7 @@ renderPageHead('History', $currentUser, false);
     <div id="collection-grid" class="<?= empty($recipes) ? '' : 'recipe-grid' ?>" aria-live="polite">
         <?php if (empty($recipes)): ?>
             <div class="state-box">
+                <div class="pixel-art-stage" data-pixel-art="dog-wag" aria-hidden="true"></div>
                 <p>No viewing history yet. Open any dish from Home to see it appear here.</p>
                 <p style="margin-top:1rem;"><a href="index.php" class="btn btn-primary">Explore dishes</a></p>
             </div>

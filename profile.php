@@ -51,30 +51,38 @@ renderPageHead('Profile', $currentUser, false);
             <span class="sr-only">Your Profile</span>
         </h1>
         <p class="mpt-lede">Manage your display name, default diet filter, and saved kitchen ingredients.</p>
+        <a href="index.php?mode=ingredients" class="btn btn-primary" id="go-suggest-btn" data-picon="bolt">
+            <span>Suggest recipes from my pantry</span>
+        </a>
     </section>
 
-    <div class="grid-two profile-plain-grid" style="align-items:start;">
+    <div class="profile-stack">
         <section class="profile-plain-section" aria-labelledby="account-heading">
             <div class="profile-section-head">
-                <h2 id="account-heading">Account &amp; Diet Preference</h2>
-                <p class="muted-text" style="margin-top:0.25rem;">Your diet preference applies automatically as the default filter on Home.</p>
+                <div class="profile-head-row">
+                    <div>
+                        <h2 id="account-heading">Account &amp; Diet Preference</h2>
+                        <p class="muted-text" style="margin-top:0.25rem;">Changes save automatically as you edit. Your diet preference applies as the default filter on Home.</p>
+                    </div>
+                    <span id="profile-status" class="profile-autosave-status muted-text" aria-live="polite"></span>
+                </div>
             </div>
 
-            <form method="post" action="profile.php" id="profile-form" class="stack-form">
+            <form method="post" action="profile.php" id="profile-form" class="profile-kv-list">
                 <?= csrfField() ?>
                 <input type="hidden" name="action" value="update_profile">
 
-                <div class="field">
+                <div class="profile-kv-row">
                     <label for="profile-name">Name</label>
                     <input type="text" id="profile-name" name="name" value="<?= e($currentUser['name']) ?>" minlength="2" maxlength="80" required>
                 </div>
 
-                <div class="field">
+                <div class="profile-kv-row">
                     <label for="profile-email">Email</label>
                     <input type="email" id="profile-email" value="<?= e($currentUser['email']) ?>" disabled>
                 </div>
 
-                <div class="field">
+                <div class="profile-kv-row">
                     <label for="profile-diet">Default Diet Preference</label>
                     <select id="profile-diet" name="diet_preference">
                         <option value="all" <?= $currentUser['diet_preference'] === 'all' ? 'selected' : '' ?>>All diets</option>
@@ -85,11 +93,16 @@ renderPageHead('Profile', $currentUser, false);
                     </select>
                 </div>
 
-                <div id="profile-status" class="muted-text" aria-live="polite"></div>
-
-                <button type="submit" class="btn btn-primary">Save preferences</button>
+                <noscript>
+                    <div class="profile-kv-row">
+                        <span></span>
+                        <button type="submit" class="btn btn-primary btn-sm">Save preferences</button>
+                    </div>
+                </noscript>
             </form>
         </section>
+
+        <hr class="profile-divider" aria-hidden="true">
 
         <section class="profile-plain-section" aria-labelledby="pantry-heading">
             <div class="profile-section-head">
@@ -121,19 +134,16 @@ renderPageHead('Profile', $currentUser, false);
                 </div>
             </form>
 
-            <div class="profile-pantry-actions">
-                <a href="index.php?mode=ingredients" class="btn btn-primary" id="go-suggest-btn" data-picon="bolt">
-                    <span>Suggest recipes from my pantry</span>
-                </a>
-            </div>
-
             <div id="pantry-feedback" class="muted-text" style="margin-top:0.75rem;" aria-live="polite"></div>
 
             <div id="saved-ingredients-groups" data-initial-count="<?= count($savedIngredients) ?>">
                 <?php if (empty($savedIngredients)): ?>
-                    <p class="profile-empty-note muted-text">
-                        No ingredients saved yet. Search above to add ingredients from your kitchen.
-                    </p>
+                    <div class="profile-empty-plain">
+                        <div class="pixel-art-stage" data-pixel-art="pantry-crate" aria-hidden="true"></div>
+                        <p class="profile-empty-note muted-text">
+                            No ingredients saved yet. Search above to add ingredients from your kitchen.
+                        </p>
+                    </div>
                 <?php else: ?>
                     <?php
                     $grouped = [];

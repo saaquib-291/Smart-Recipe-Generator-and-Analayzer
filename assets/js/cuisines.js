@@ -56,7 +56,10 @@
         cuisinesSummary.textContent = `${filtered.length} ${filtered.length === 1 ? "cuisine" : "cuisines"}`;
 
         if (filtered.length === 0) {
-            cuisinesGrid.innerHTML = `<div class="state-box" style="grid-column:1/-1;">No cuisines match "${escapeHtml(q)}".</div>`;
+            cuisinesGrid.innerHTML = `<div class="state-box" style="grid-column:1/-1;"><div class="pixel-art-stage" data-pixel-art="empty-plate" aria-hidden="true"></div><p>No cuisines match "${escapeHtml(q)}".</p></div>`;
+            if (window.MosaicUI && typeof window.MosaicUI.hydratePixelArt === "function") {
+                window.MosaicUI.hydratePixelArt(cuisinesGrid);
+            }
             return;
         }
 
@@ -126,7 +129,10 @@
             selectedMeta.textContent = `${recipes.length} ${recipes.length === 1 ? "dish" : "dishes"} matching your filters`;
 
             if (recipes.length === 0) {
-                selectedGrid.innerHTML = `<div class="state-box" style="grid-column:1/-1;">No ${escapeHtml(activeRegion)} dishes match those diet/category filters.</div>`;
+                selectedGrid.innerHTML = `<div class="state-box" style="grid-column:1/-1;"><div class="pixel-art-stage" data-pixel-art="pan-sizzle" aria-hidden="true"></div><p>No ${escapeHtml(activeRegion)} dishes match those diet/category filters.</p></div>`;
+                if (window.MosaicUI && typeof window.MosaicUI.hydratePixelArt === "function") {
+                    window.MosaicUI.hydratePixelArt(selectedGrid);
+                }
                 showNoResultsModal({
                     title: "No matches found",
                     message: `No ${activeRegion} dishes matched your selected diet or category filters.`,

@@ -35,10 +35,16 @@
 
         if (items.length === 0) {
             groupsEl.innerHTML = `
-                <p class="profile-empty-note muted-text">
-                    No ingredients saved yet. Search above to add ingredients from your kitchen.
-                </p>
+                <div class="profile-empty-plain">
+                    <div class="pixel-art-stage" data-pixel-art="pantry-crate" aria-hidden="true"></div>
+                    <p class="profile-empty-note muted-text">
+                        No ingredients saved yet. Search above to add ingredients from your kitchen.
+                    </p>
+                </div>
             `;
+            if (window.MosaicUI && typeof window.MosaicUI.hydratePixelArt === "function") {
+                window.MosaicUI.hydratePixelArt(groupsEl);
+            }
             return;
         }
 
@@ -173,25 +179,80 @@
     }
 
     if (profileForm) {
-        profileForm.addEventListener("submit", async function (e) {
-            e.preventDefault();
-            const name = document.getElementById("profile-name").value.trim();
-            const diet = document.getElementById("profile-diet").value;
-            profileStatus.textContent = "Saving...";
-            profileStatus.style.color = "var(--text-muted)";
+        const nameInput = document.getElementById("profile-name");
+        const dietSelect = document.getElementById("profile-diet");
+        let lastSavedName = nameInput ? nameInput.value.trim() : "";
+        let lastSavedDiet = dietSelect ? dietSelect.value : "all";
+        let saveTimer = null;
+
+        async function saveProfileNow(showToastOnSuccess = true) {
+            if (!nameInput || !dietSelect) return;
+            const name = nameInput.value.trim();
+            const diet = dietSelect.value;
+
+            if (name.length < 2 || name.length > 80) {
+                if (profileStatus) {
+                    profileStatus.textContent = "Name must be 2 to 80 characters";
+                    profileStatus.style.color = "var(--danger)";
+                }
+                return;
+            }
+            if (name === lastSavedName && diet === lastSavedDiet) {
+                return;
+            }
+
+            if (profileStatus) {
+                profileStatus.textContent = "Saving...";
+                profileStatus.style.color = "var(--text-muted)";
+            }
+
             try {
                 const data = await fetchJson("api/profile.php", {
                     method: "POST",
                     body: JSON.stringify({ name, diet_preference: diet }),
                 });
-                profileStatus.textContent = data.message || "Preferences saved.";
-                profileStatus.style.color = "var(--accent)";
-                toast(data.message || "Preferences saved.", "success");
+                lastSavedName = name;
+                lastSavedDiet = diet;
+                if (profileStatus) {
+                    profileStatus.textContent = "Saved";
+                    profileStatus.style.color = "var(--accent)";
+                }
+                if (showToastOnSuccess) {
+                    toast(data.message || "Preferences saved.", "success");
+                }
             } catch (err) {
-                profileStatus.textContent = err.message;
-                profileStatus.style.color = "var(--danger)";
+                if (profileStatus) {
+                    profileStatus.textContent = err.message;
+                    profileStatus.style.color = "var(--danger)";
+                }
                 toast(err.message, "error");
             }
+        }
+
+        if (nameInput) {
+            nameInput.addEventListener("input", () => {
+                if (saveTimer) clearTimeout(saveTimer);
+                if (profileStatus) {
+                    profileStatus.textContent = "Editing...";
+                    profileStatus.style.color = "var(--text-muted)";
+                }
+                saveTimer = setTimeout(() => {
+                    saveProfileNow(true);
+                }, 480);
+            });
+        }
+
+        if (dietSelect) {
+            dietSelect.addEventListener("change", () => {
+                if (saveTimer) clearTimeout(saveTimer);
+                saveProfileNow(true);
+            });
+        }
+
+        profileForm.addEventListener("submit", function (e) {
+            e.preventDefault();
+            if (saveTimer) clearTimeout(saveTimer);
+            saveProfileNow(true);
         });
     }
 

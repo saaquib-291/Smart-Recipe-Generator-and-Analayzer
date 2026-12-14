@@ -95,6 +95,168 @@
         "big-x": "#.....#/##...##/.##.##./...#.../.##.##./##...##/#.....#",
     };
 
+    // Multi-frame SVG pixel art sprites
+    // Palette key: '#' primary text ink, 'a' accent bright, 's' soft accent, 'd' muted ink, 'g' green, 'w' highlight
+    const PIXEL_ARTS = {
+        "dog-wag": {
+            scale: 5,
+            speed: "0.72s",
+            frames: [
+                [
+                    "....#...#.......",
+                    "....##.##.......",
+                    "...#######......",
+                    ".a###w####......",
+                    ".#########......",
+                    "...######.......",
+                    "....aaaaa.......",
+                    "....######......",
+                    "....#######.....",
+                    "....########.##.",
+                    "....##..####....",
+                    "....##..###.....",
+                    "...###..####....",
+                ],
+                [
+                    "....#...#.......",
+                    "....##.##.......",
+                    "...#######......",
+                    ".a###w####......",
+                    ".#########......",
+                    "...######.......",
+                    "....aaaaa.......",
+                    "....######......",
+                    "....########.##.",
+                    "....#########...",
+                    "....##..####....",
+                    "....##..###.....",
+                    "...###..####....",
+                ],
+                [
+                    "....#...#.......",
+                    "....##.##.......",
+                    "...#######......",
+                    ".a###d####......",
+                    ".#########......",
+                    "...######.......",
+                    "....aaaaa....a..",
+                    "....######..##..",
+                    "....########....",
+                    "....########....",
+                    "....##..####....",
+                    "....##..###.....",
+                    "...###..####....",
+                ],
+            ],
+        },
+        "heart-bowl": {
+            scale: 5,
+            speed: "1.1s",
+            frames: [
+                [
+                    ".....aa.aa....",
+                    "....aaaaaaa...",
+                    ".....aaaaa....",
+                    ".......a......",
+                    "..............",
+                    "...d.....d....",
+                    "....d.....d...",
+                    ".############.",
+                    ".############.",
+                    "..##########..",
+                    "...########...",
+                    "....######....",
+                ],
+                [
+                    "....s.....s...",
+                    ".....aa.aa....",
+                    "....aaaaaaa...",
+                    ".....aaaaa....",
+                    "...d...a..d...",
+                    "....d.....d...",
+                    "..............",
+                    ".############.",
+                    ".############.",
+                    "..##########..",
+                    "...########...",
+                    "....######....",
+                ],
+            ],
+        },
+        "pantry-crate": {
+            scale: 5,
+            speed: "1.2s",
+            frames: [
+                [
+                    "....gg..g.....",
+                    "...g..gg......",
+                    "...aaaa.dd....",
+                    "...aaaa.ddd...",
+                    ".############.",
+                    ".#..#....#..#.",
+                    ".############.",
+                    "..#..#..#..#..",
+                    "..##########..",
+                ],
+                [
+                    "....gg..g..s..",
+                    "...g..gg......",
+                    "...aaaa.dd....",
+                    "...aaaa.ddd...",
+                    ".############.",
+                    ".#..#....#..#.",
+                    ".############.",
+                    "..#..#..#..#..",
+                    "..##########..",
+                ],
+            ],
+        },
+        "pan-sizzle": {
+            scale: 5,
+            speed: "0.9s",
+            frames: [
+                [
+                    ".......s...a....",
+                    ".....d...s......",
+                    "....##########..",
+                    "#####........#..",
+                    "....##########..",
+                    ".....########...",
+                ],
+                [
+                    "......a....s....",
+                    "........s...d...",
+                    "....##########..",
+                    "#####........#..",
+                    "....##########..",
+                    ".....########...",
+                ],
+            ],
+        },
+        "empty-plate": {
+            scale: 5,
+            speed: "1.2s",
+            frames: [
+                [
+                    "#.#...####...#..",
+                    "###..#....#..#..",
+                    ".#..#..aa..#.##.",
+                    ".#..#......#.##.",
+                    ".#...#....#...#.",
+                    ".#....####....#.",
+                ],
+                [
+                    "#.#...####...#..",
+                    "###..#....#..#..",
+                    ".#..#..ss..#.##.",
+                    ".#..#.a..a.#.##.",
+                    ".#...#....#...#.",
+                    ".#....####....#.",
+                ],
+            ],
+        },
+    };
+
     const reducedMotion = Boolean(
         window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
     );
@@ -153,6 +315,56 @@
                 }
             });
             el.prepend(svg);
+        });
+    }
+
+    function hydratePixelArt(root = document) {
+        const ns = "http://www.w3.org/2000/svg";
+        const scope = root && typeof root.querySelectorAll === "function" ? root : document;
+        scope.querySelectorAll("[data-pixel-art]").forEach((el) => {
+            const name = el.getAttribute("data-pixel-art") || "";
+            const spec = PIXEL_ARTS[name];
+            if (!spec || !Array.isArray(spec.frames) || spec.frames.length === 0) return;
+            if (el.dataset.pixelArtRendered === name && el.querySelector("svg")) return;
+
+            const rows0 = spec.frames[0];
+            const cols = Math.max(...rows0.map((r) => r.length));
+            const rowsCount = rows0.length;
+            const px = spec.scale || 5;
+
+            const svg = document.createElementNS(ns, "svg");
+            svg.setAttribute("viewBox", `0 0 ${cols} ${rowsCount}`);
+            svg.setAttribute("class", `pixel-art-svg pixel-art-frames-${spec.frames.length}`);
+            svg.style.width = `${cols * px}px`;
+            svg.style.height = `${rowsCount * px}px`;
+            if (spec.speed) svg.style.setProperty("--px-art-speed", spec.speed);
+            svg.setAttribute("aria-hidden", "true");
+            svg.setAttribute("focusable", "false");
+
+            spec.frames.forEach((rows, idx) => {
+                const g = document.createElementNS(ns, "g");
+                g.setAttribute("class", `px-art-frame px-art-frame-${idx}`);
+                rows.forEach((rowStr, y) => {
+                    for (let x = 0; x < rowStr.length; x++) {
+                        const ch = rowStr[x];
+                        if (ch === "." || ch === " ") continue;
+                        const rect = document.createElementNS(ns, "rect");
+                        rect.setAttribute("x", String(x + 0.08));
+                        rect.setAttribute("y", String(y + 0.08));
+                        rect.setAttribute("width", "0.84");
+                        rect.setAttribute("height", "0.84");
+                        rect.setAttribute("rx", "0.14");
+                        const cls = ch === "#" ? "ink" : ch;
+                        rect.setAttribute("class", `px-cell-${cls}`);
+                        g.appendChild(rect);
+                    }
+                });
+                svg.appendChild(g);
+            });
+
+            el.innerHTML = "";
+            el.appendChild(svg);
+            el.dataset.pixelArtRendered = name;
         });
     }
 
@@ -736,8 +948,14 @@ void main(){
         );
     }
 
+    window.MosaicUI = {
+        hydratePixelIcons,
+        hydratePixelArt,
+    };
+
     initWebGLSky();
     hydratePixelIcons();
+    hydratePixelArt(document);
     initPixelHeadlines();
     initGlassTilt();
     initTypingPlaceholder();

@@ -207,7 +207,10 @@
 
             if (!append && recipes.length === 0) {
                 resultsSummary.textContent = "0 dishes found";
-                resultsGrid.innerHTML = `<div class="state-box" style="grid-column:1/-1;">No dishes match your search and parameters. Try loosening your filters.</div>`;
+                resultsGrid.innerHTML = `<div class="state-box" style="grid-column:1/-1;"><div class="pixel-art-stage" data-pixel-art="pan-sizzle" aria-hidden="true"></div><p>No dishes match your search and parameters. Try loosening your filters.</p></div>`;
+                if (window.MosaicUI && typeof window.MosaicUI.hydratePixelArt === "function") {
+                    window.MosaicUI.hydratePixelArt(resultsGrid);
+                }
                 showNoResultsModal({
                     title: "No matches found",
                     message: "No dishes matched your current search or filter parameters.",
@@ -237,7 +240,10 @@
         const picked = Array.from(selectedIngredients);
         if (picked.length === 0) {
             resultsSummary.textContent = "Select at least one ingredient";
-            resultsGrid.innerHTML = `<div class="state-box" style="grid-column:1/-1;">No ingredients selected. Select chips above or click "Select all".</div>`;
+            resultsGrid.innerHTML = `<div class="state-box" style="grid-column:1/-1;"><div class="pixel-art-stage" data-pixel-art="pantry-crate" aria-hidden="true"></div><p>No ingredients selected. Select chips above or click "Select all".</p></div>`;
+            if (window.MosaicUI && typeof window.MosaicUI.hydratePixelArt === "function") {
+                window.MosaicUI.hydratePixelArt(resultsGrid);
+            }
             return;
         }
 
@@ -265,7 +271,10 @@
             const matches = data.matches || [];
             if (matches.length === 0) {
                 resultsSummary.textContent = "0 matching dishes";
-                resultsGrid.innerHTML = `<div class="state-box" style="grid-column:1/-1;">No recipes match those selected ingredients and parameters.</div>`;
+                resultsGrid.innerHTML = `<div class="state-box" style="grid-column:1/-1;"><div class="pixel-art-stage" data-pixel-art="pan-sizzle" aria-hidden="true"></div><p>No recipes match those selected ingredients and parameters.</p></div>`;
+                if (window.MosaicUI && typeof window.MosaicUI.hydratePixelArt === "function") {
+                    window.MosaicUI.hydratePixelArt(resultsGrid);
+                }
                 showNoResultsModal({
                     title: "No matches found",
                     message: "No recipes matched those selected ingredients and filter parameters.",
