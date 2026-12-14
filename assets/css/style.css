@@ -168,6 +168,7 @@ body {
 .mosaic-sky {
     position: absolute;
     inset: 0;
+    z-index: 0;
     background:
         radial-gradient(62% 52% at 50% 24%, var(--sky-accent), transparent 72%),
         radial-gradient(60% 50% at 18% 58%, var(--sky-mid), transparent 70%),
@@ -179,10 +180,11 @@ body {
 .mpt-canvas {
     position: absolute;
     inset: 0;
+    z-index: 1;
     width: 100%;
     height: 100%;
     opacity: 0;
-    transition: opacity 0.9s ease;
+    transition: opacity 1.1s ease;
 }
 
 html[data-sky="webgl"] .mpt-canvas {
@@ -192,6 +194,7 @@ html[data-sky="webgl"] .mpt-canvas {
 .mosaic-tiles {
     position: absolute;
     inset: 0;
+    z-index: 1;
     background-image:
         linear-gradient(to right, var(--tile-line) 1px, transparent 1px),
         linear-gradient(to bottom, var(--tile-line) 1px, transparent 1px);
@@ -209,11 +212,13 @@ html[data-sky="webgl"] .mosaic-tiles {
 .mosaic-grain {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.18) 100%);
+    z-index: 2;
+    background: linear-gradient(180deg, rgba(5, 5, 6, 0.55), transparent 18%, transparent 70%, rgba(5, 5, 6, 0.6));
+    pointer-events: none;
 }
 
 html[data-theme="light"] .mosaic-grain {
-    background: linear-gradient(180deg, transparent 0%, rgba(15, 23, 42, 0.03) 100%);
+    background: linear-gradient(180deg, rgba(244, 245, 248, 0.3), transparent 18%, transparent 70%, rgba(244, 245, 248, 0.4));
 }
 
 a {
@@ -976,12 +981,16 @@ input.mpt-input {
     padding: 0 11px 0 9px;
     border-radius: 10px;
     font-size: 12.5px;
-    font-weight: 550;
+    font-weight: 500;
     color: var(--text-muted);
-    background: var(--surface-muted);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.04));
     border: 1px solid var(--border);
     cursor: pointer;
     transition: color 0.2s, background 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+html[data-theme="light"] .mpt-chip {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(241, 245, 249, 0.7));
 }
 
 .mpt-chip:hover {
@@ -992,8 +1001,15 @@ input.mpt-input {
 .mpt-chip[aria-checked="true"],
 .mpt-chip[aria-pressed="true"] {
     color: var(--text);
-    background: var(--surface-hover);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.08));
     border-color: var(--border-strong);
+}
+
+html[data-theme="light"] .mpt-chip[aria-checked="true"],
+html[data-theme="light"] .mpt-chip[aria-pressed="true"] {
+    background: linear-gradient(160deg, var(--a1), var(--a2) 55%, var(--a3));
+    color: var(--accent-ink);
+    border-color: transparent;
 }
 
 .mpt-chip[aria-checked="true"] .mpt-picon,
@@ -1134,13 +1150,94 @@ input.mpt-input {
     place-items: center;
     color: var(--text-muted);
     cursor: pointer;
-    transition: color 0.2s, background 0.2s, transform 0.2s;
+    transition: color 0.2s, background 0.2s, opacity 0.25s;
+}
+
+.mpt-cue .mpt-picon {
+    width: 14px;
+    height: 14px;
+    animation: mpt-bob 2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
 .mpt-cue:hover {
     color: var(--text);
     background: var(--surface-muted);
-    transform: translateY(2px);
+}
+
+@keyframes mpt-bob {
+    50% {
+        transform: translateY(5px);
+    }
+}
+
+/* Mosaic Prompt Template Footer */
+.mpt-foot {
+    position: relative;
+    z-index: 1;
+    padding: clamp(56px, 9svh, 100px) 0 36px;
+    background: linear-gradient(180deg, transparent, rgba(5, 5, 6, 0.72) 45%);
+}
+
+html[data-theme="light"] .mpt-foot {
+    background: linear-gradient(180deg, transparent, rgba(244, 245, 248, 0.85) 45%);
+}
+
+.mpt-foot-mark {
+    display: flex;
+    justify-content: center;
+    color: var(--text);
+    opacity: 0.9;
+    margin-bottom: clamp(32px, 6svh, 58px);
+}
+
+.mpt-foot-mark .mpt-ptext {
+    width: min(100%, 960px);
+}
+
+.mpt-foot-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+    font-size: 13.5px;
+    color: var(--text-muted);
+}
+
+.mpt-foot-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.mpt-mark-sm {
+    width: 22px;
+    height: 22px;
+    flex: none;
+}
+
+.mpt-foot-links {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+.mpt-foot-links a,
+.mpt-foot-links button {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 13.5px;
+    transition: color 0.2s;
+}
+
+.mpt-foot-links a:hover,
+.mpt-foot-links button:hover {
+    color: var(--text);
+    text-decoration: none;
 }
 
 .kicker-tag {

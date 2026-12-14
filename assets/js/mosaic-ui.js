@@ -216,32 +216,48 @@
 
             el.appendChild(wrap);
 
-            // Fly-in assembly on load
+            // Fly-in assembly on load (immediate for hero/above-fold, scroll-triggered for footer/sections)
+            const isScrollReveal = el.hasAttribute("data-pixel-reveal");
             if (!reducedMotion && typeof Element.prototype.animate === "function") {
-                allRects.forEach((rect) => {
-                    const dx = (Math.random() - 0.5) * 64;
-                    const dy = (Math.random() - 0.5) * 44;
-                    const sc = 0.2 + Math.random() * 1.9;
-                    const delay = Math.random() * 520;
-                    rect.animate(
-                        [
+                const runAssembly = () => {
+                    allRects.forEach((rect) => {
+                        const dx = (Math.random() - 0.5) * 64;
+                        const dy = (Math.random() - 0.5) * 44;
+                        const sc = 0.2 + Math.random() * 1.9;
+                        const delay = Math.random() * 520;
+                        rect.animate(
+                            [
+                                { transform: `translate(${dx}px, ${dy}px) scale(${sc})`, opacity: 0 },
+                                { transform: "translate(0px, 0px) scale(1)", opacity: 1 },
+                            ],
                             {
-                                transform: `translate(${dx}px, ${dy}px) scale(${sc})`,
-                                opacity: 0,
-                            },
-                            {
-                                transform: "translate(0px, 0px) scale(1)",
-                                opacity: 1,
-                            },
-                        ],
-                        {
-                            duration: 1150,
-                            delay,
-                            easing: "cubic-bezier(0.16, 1, 0.3, 1)",
-                            fill: "backwards",
-                        }
+                                duration: 1150,
+                                delay,
+                                easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+                                fill: "backwards",
+                            }
+                        );
+                    });
+                };
+
+                if (isScrollReveal && "IntersectionObserver" in window) {
+                    let assembled = false;
+                    const io = new IntersectionObserver(
+                        (entries) => {
+                            entries.forEach((entry) => {
+                                if (entry.isIntersecting && !assembled) {
+                                    assembled = true;
+                                    runAssembly();
+                                    io.disconnect();
+                                }
+                            });
+                        },
+                        { threshold: 0.15 }
                     );
-                });
+                    io.observe(el);
+                } else {
+                    runAssembly();
+                }
             }
 
             // Pointer repel physics (RADIUS = 3.4 grid units)
@@ -671,9 +687,53 @@ void main(){
         setTimeout(tick, 700);
     }
 
+    // Scroll choreography (hero fade/lift on scroll + footer back-to-top + image fallback)
+    function initScrollAndAssets() {
+        const hero = document.querySelector(".mpt-hero");
+        const heroHead = hero ? hero.querySelector(".hero-head") : null;
+        const cue = document.getElementById("hero-scroll-cue");
+
+        if (hero && !reducedMotion) {
+            const onScroll = () => {
+                const h = Math.max(1, hero.offsetHeight);
+                const p = Math.min(1, Math.max(0, window.scrollY / (h * 0.72)));
+                if (heroHead) {
+                    heroHead.style.opacity = String(Math.max(0, 1 - p * 1.15));
+                    heroHead.style.transform = `translateY(${(-p * 28).toFixed(1)}px)`;
+                }
+                if (cue) {
+                    cue.style.opacity = String(Math.max(0, 1 - p * 2.5));
+                }
+            };
+            window.addEventListener("scroll", onScroll, { passive: true });
+            onScroll();
+        }
+
+        const topBtn = document.getElementById("footer-back-to-top");
+        if (topBtn) {
+            topBtn.addEventListener("click", () => {
+                window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+            });
+        }
+
+        const FALLBACK_IMG = "https://www.themealdb.com/images/media/meals/wvqpwt1468339226.jpg";
+        document.addEventListener(
+            "error",
+            (e) => {
+                const img = e.target;
+                if (!(img instanceof HTMLImageElement)) return;
+                if (img.dataset.fallbackApplied) return;
+                img.dataset.fallbackApplied = "1";
+                img.src = FALLBACK_IMG;
+            },
+            true
+        );
+    }
+
     initWebGLSky();
     hydratePixelIcons();
     initPixelHeadlines();
     initGlassTilt();
     initTypingPlaceholder();
+    initScrollAndAssets();
 })();

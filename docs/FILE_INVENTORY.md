@@ -36,6 +36,7 @@
 | `api/favorites.php` | Authenticated favourites toggle/list/remove API |
 | `api/history.php` | Authenticated viewing history list/remove/clear API |
 | `api/admin.php` | Admin-protected CRUD API for recipes, ingredients, and recipe steps |
+| `assets/favicon.svg` | Geometric pixel-style SVG application icon |
 | `assets/css/style.css` | Pure CSS mobile-first stylesheet |
 | `assets/js/nav.js` | Floating navigation dropdown, back button, Dark/Light + Ember/Ice theme switcher, CSRF fetch wrapper |
 | `assets/js/mosaic-ui.js` | Inline SVG pixel-face headline renderer, card pointer sheen, and typing placeholder |

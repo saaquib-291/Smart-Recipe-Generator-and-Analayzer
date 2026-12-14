@@ -1,6 +1,6 @@
 <?php
 /**
- * Shared HTML Head, Theme Pre-loader, Mosaic Backdrop & Floating Chrome Wrapper
+ * Shared HTML Head, Theme Pre-loader, Mosaic Backdrop, Floating Chrome & Pixel Footer
  */
 
 declare(strict_types=1);
@@ -20,6 +20,7 @@ function renderPageHead(string $title, ?array $currentUser = null, bool $isHomeP
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<?= e($token) ?>">
     <title><?= e($title) ?> - <?= e(APP_NAME) ?></title>
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
     <script>
         (function () {
             try {
@@ -60,6 +61,26 @@ function renderPageHead(string $title, ?array $currentUser = null, bool $isHomeP
 function renderPageFoot(array $scripts = []): void
 {
     ?>
+    <footer class="mpt-foot">
+        <div class="container">
+            <div class="mpt-foot-mark" data-pixel-lines="SmartRecipe" data-pixel-reveal="foot" aria-hidden="true"></div>
+            <div class="mpt-foot-row">
+                <span class="mpt-foot-brand">
+                    <svg class="mpt-mark-sm" viewBox="0 0 34 34" aria-hidden="true" focusable="false">
+                        <rect width="34" height="34" rx="9" fill="#f4f4f5" />
+                        <path d="M8 8h18v5H13v3h11v10H8v-5h11v-2H8V8Z" fill="#0b0b0d" />
+                        <rect x="26" y="23" width="3" height="3" rx=".6" fill="#e07a45" />
+                    </svg>
+                    <span>Made from your kitchen.</span>
+                </span>
+                <span class="mpt-foot-links">
+                    <a href="index.php">Home</a>
+                    <a href="cuisines.php">World Cuisines</a>
+                    <button type="button" id="footer-back-to-top">Back to top</button>
+                </span>
+            </div>
+        </div>
+    </footer>
     <script src="assets/js/nav.js"></script>
     <script src="assets/js/mosaic-ui.js"></script>
     <?php foreach ($scripts as $src): ?>
