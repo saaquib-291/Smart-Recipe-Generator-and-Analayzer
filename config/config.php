@@ -6,9 +6,9 @@
 
 declare(strict_types=1);
 
-define('APP_NAME', 'SmartChef SRG');
+define('APP_NAME', 'Smart Recipe Studio');
 define('APP_TAGLINE', 'Smart Recipe Generator & Analyzer');
-define('APP_VERSION', '1.0.0-phase1');
+define('APP_VERSION', '2.0.0');
 
 /**
  * Database Driver Mode:
@@ -27,4 +27,7 @@ define('DB_PASS', getenv('SRG_DB_PASS') !== false ? getenv('SRG_DB_PASS') : '');
 
 // SQLite storage path
 define('SQLITE_PATH', __DIR__ . '/../database/srg.sqlite');
+
+// Default fallback recipe image URL
+define('DEFAULT_RECIPE_IMAGE', 'https://www.themealdb.com/images/media/meals/wvqpwt1468339226.jpg');
 

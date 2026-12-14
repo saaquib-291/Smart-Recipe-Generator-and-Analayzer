@@ -7,6 +7,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../includes/security.php';
 
 try {
     $pdo = Database::getConnection();
@@ -25,9 +26,9 @@ try {
         ],
     ]);
 } catch (Throwable $e) {
+    logServerError($e, 'api/health');
     jsonResponse([
         'status' => 'error',
-        'message' => $e->getMessage(),
+        'message' => 'Service health check failed.',
     ], 500);
 }
-
