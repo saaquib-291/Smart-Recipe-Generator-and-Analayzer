@@ -952,6 +952,74 @@ html[data-theme="light"] .mpt-glass {
     z-index: 2;
 }
 
+/* Home Template Features & Live Metrics Section */
+.mpt-features {
+    padding: clamp(2.5rem, 6svh, 5rem) 0 clamp(2.75rem, 6.5svh, 4.75rem);
+}
+
+.mpt-features-grid {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.mpt-feature {
+    padding: 1.65rem 1.5rem 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    min-height: 215px;
+}
+
+.mpt-feature h3 {
+    font-size: 1.12rem;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    margin-top: 0.5rem;
+    color: var(--text);
+}
+
+.mpt-feature p {
+    font-size: 0.94rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+}
+
+.mpt-feature-metric {
+    position: absolute;
+    top: 1.4rem;
+    right: 1.45rem;
+    font-size: 0.8rem;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+    color: var(--a2);
+}
+
+.mpt-feature-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(160deg, var(--surface-hover), var(--surface-muted));
+    border: 1px solid var(--border);
+    box-shadow: inset 0 1px 0 var(--inner-highlight);
+}
+
+.mpt-feature-icon .mpt-picon {
+    width: 20px;
+    height: 20px;
+    fill: var(--text);
+    transition: fill 0.3s, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mpt-feature:hover .mpt-feature-icon .mpt-picon {
+    fill: var(--a2);
+    transform: scale(1.12);
+}
+
 .mpt-progress {
     height: 4px;
     border-radius: 4px;
@@ -2455,6 +2523,10 @@ th {
 }
 
 @media (max-width: 960px) {
+    .mpt-features-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     .recipe-split {
         grid-template-columns: 1fr;
     }
@@ -2469,6 +2541,14 @@ th {
 }
 
 @media (max-width: 768px) {
+    .mpt-features-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .mpt-feature {
+        min-height: 0;
+    }
+
     .floating-btn-label {
         display: none;
     }

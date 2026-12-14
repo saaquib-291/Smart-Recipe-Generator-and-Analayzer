@@ -24,6 +24,7 @@
     const filtersPopover = document.getElementById("filters-popover");
     const activeFiltersLabel = document.getElementById("active-filters-label");
     const heroScrollCue = document.getElementById("hero-scroll-cue");
+    const featuresSection = document.getElementById("features-section");
     const discoverSection = document.getElementById("discover-section");
 
     const panelSearch = document.getElementById("panel-search");
@@ -365,9 +366,9 @@
         });
     }
 
-    if (heroScrollCue && discoverSection) {
+    if (heroScrollCue && (featuresSection || discoverSection)) {
         heroScrollCue.addEventListener("click", () => {
-            discoverSection.scrollIntoView({ behavior: "smooth", block: "start" });
+            (featuresSection || discoverSection).scrollIntoView({ behavior: "smooth", block: "start" });
         });
     }
 

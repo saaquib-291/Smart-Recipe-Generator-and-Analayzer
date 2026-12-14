@@ -42,6 +42,12 @@ $regions = $pdo->query(
 $categories = $pdo->query(
     'SELECT DISTINCT category FROM recipes ORDER BY category ASC'
 )->fetchAll(PDO::FETCH_COLUMN);
+$totalCuisines = count($regions);
+$totalCategories = count($categories);
+$totalIngredients = (int) $pdo->query('SELECT COUNT(*) FROM ingredients')->fetchColumn();
+$vegFriendlyCount = (int) $pdo->query("SELECT COUNT(*) FROM recipes WHERE diet_type IN ('veg', 'vegan')")->fetchColumn();
+$quickDishesCount = (int) $pdo->query('SELECT COUNT(*) FROM recipes WHERE total_time_min <= 30')->fetchColumn();
+$totalStepsCount = (int) $pdo->query('SELECT COUNT(*) FROM recipe_steps')->fetchColumn();
 $sampleDishTitles = $pdo->query(
     'SELECT title FROM recipes ORDER BY views_count DESC, id ASC LIMIT 8'
 )->fetchAll(PDO::FETCH_COLUMN);
@@ -333,7 +339,58 @@ renderPageHead('Home', $currentUser, true);
             </p>
         </div>
 
-        <button type="button" class="mpt-cue" id="hero-scroll-cue" aria-label="Scroll to world cuisines" data-picon="down"></button>
+        <button type="button" class="mpt-cue" id="hero-scroll-cue" aria-label="Scroll to features and metrics" data-picon="down"></button>
+    </section>
+
+    <!-- Template Features & Live Catalog Metrics Section -->
+    <section class="mpt-section mpt-features" id="features-section" aria-labelledby="features-heading">
+        <div class="mpt-sec-head">
+            <h2 id="features-heading" class="pixel-heading" data-pixel-lines="Built for your kitchen" data-pixel-size="sm" data-pixel-reveal="features">
+                <span class="sr-only">Built for your kitchen</span>
+            </h2>
+            <p class="mpt-lede">
+                <?= $totalDishes ?> recipes across <?= $totalCuisines ?> cuisines and <?= $totalIngredients ?> canonical ingredients, structured for fast pantry matching and step-by-step cooking.
+            </p>
+        </div>
+
+        <ul class="mpt-features-grid">
+            <li class="mpt-feature mpt-glass mpt-tilt">
+                <span class="mpt-feature-metric"><?= $totalDishes ?> Recipes</span>
+                <span class="mpt-feature-icon" data-picon="window" aria-hidden="true"></span>
+                <h3>Complete Dish Catalog</h3>
+                <p>Full recipes across <?= $totalCategories ?> categories with prep and cook timings, calories, macros, and allergen labels.</p>
+            </li>
+            <li class="mpt-feature mpt-glass mpt-tilt">
+                <span class="mpt-feature-metric"><?= $totalCuisines ?> Cuisines</span>
+                <span class="mpt-feature-icon" data-picon="spark" aria-hidden="true"></span>
+                <h3>Global Regional Coverage</h3>
+                <p>Explore regional classics and everyday staples organized cleanly inside the World Cuisines directory.</p>
+            </li>
+            <li class="mpt-feature mpt-glass mpt-tilt">
+                <span class="mpt-feature-metric"><?= $totalIngredients ?> Ingredients</span>
+                <span class="mpt-feature-icon" data-picon="bars" aria-hidden="true"></span>
+                <h3>Canonical Pantry Matcher</h3>
+                <p>Alias-aware ingredient matching ranks full matches first and excludes household staples from missing counts.</p>
+            </li>
+            <li class="mpt-feature mpt-glass mpt-tilt">
+                <span class="mpt-feature-metric"><?= $quickDishesCount ?> Quick Meals</span>
+                <span class="mpt-feature-icon" data-picon="bolt" aria-hidden="true"></span>
+                <h3>30 Minutes or Less</h3>
+                <p>Filter instantly by max cooking time, difficulty, nutrition sort, or missing count for weeknight meals.</p>
+            </li>
+            <li class="mpt-feature mpt-glass mpt-tilt">
+                <span class="mpt-feature-metric"><?= $vegFriendlyCount ?> Veg &amp; Vegan</span>
+                <span class="mpt-feature-icon" data-picon="check" aria-hidden="true"></span>
+                <h3>Diet-First Filtering</h3>
+                <p>Save veg, non-veg, egg, or vegan preferences in your profile to apply them automatically across search.</p>
+            </li>
+            <li class="mpt-feature mpt-glass mpt-tilt">
+                <span class="mpt-feature-metric"><?= $totalStepsCount ?> Steps</span>
+                <span class="mpt-feature-icon" data-picon="eye" aria-hidden="true"></span>
+                <h3>Timers &amp; Cooking Mode</h3>
+                <p>Scale ingredient quantities by serving size, start built-in countdown timers, and step cleanly through dishes.</p>
+            </li>
+        </ul>
     </section>
 
     <!-- Compact Cuisines Showcase Below the Fold -->

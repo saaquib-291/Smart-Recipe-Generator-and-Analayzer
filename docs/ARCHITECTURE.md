@@ -23,6 +23,7 @@ This document summarizes the technical architecture, database abstraction, UI sy
   - Global custom scrollbars read `--scrollbar-track`, `--scrollbar-thumb`, `--scrollbar-thumb-hover`, and `--scrollbar-thumb-active` per active theme and accent (`::-webkit-scrollbar*` plus `@supports not selector(::-webkit-scrollbar)` fallback).
 - **Home Mosaic & Typography (`index.php`, `assets/js/mosaic-ui.js`):**
   - WebGL GLSL sky canvas (`mosaic-sky`) and `SmartRecipe` footer render exclusively on `index.php`.
+  - Below the 100svh hero, `index.php` renders a 6-card template `.mpt-features-grid` (`#features-section`) displaying live PDO-queried catalog metrics (total recipes, cuisines, canonical ingredients, `<= 30m` quick meals, veg/vegan dishes, and total steps) with pointer radial sheen and 3D tilt (`.mpt-tilt`).
   - Inline SVG pixel-face headings render glyph matrices defined in `GLYPHS` (`mosaic-ui.js`). The Home hero rotates across `$heroHeadlines` randomly every 1-3 refreshes via PHP session state.
 - **Navigation & Notifications (`includes/floating_nav.php`, `assets/js/nav.js`):**
   - Floating top-right profile trigger + dropdown (Profile, History, Favourites, Theme/Accent switchers, Logout) and top-left Home/Back buttons on non-Home pages.

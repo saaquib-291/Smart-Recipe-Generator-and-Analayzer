@@ -5,7 +5,7 @@
 | `README.md` | Project overview, feature phases, setup & PowerShell commands, and default admin credentials |
 | `docs/ARCHITECTURE.md` | Technical architecture, database fallback, API conventions, UI theme system, and verification workflow |
 | `docs/FILE_INVENTORY.md` | Repository tracked file inventory and module roles |
-| `index.php` | Home page with WebGL mosaic sky, rotating pixel headline (1-3 refreshes), glass composer routing to `results.php`, featured cuisines, and footer |
+| `index.php` | Home page with WebGL mosaic sky, rotating pixel headline (1-3 refreshes), glass composer routing to `results.php`, 6-card template Features & Metrics grid, featured cuisines, and footer |
 | `results.php` | Dedicated results page for dish search and intelligent pantry matches with live refinement, pagination, and `#no-results-modal` |
 | `cuisines.php` | Dedicated World Cuisines directory with per-cuisine stats, diet breakdown, and dish explorer |
 | `recipe.php` | Sticky split-view recipe page with unboxed header, servings scaling, pantry check, step timers, Cooking Mode, share, and horizontal Similar Dishes rail |
