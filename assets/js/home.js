@@ -102,6 +102,17 @@
     }
 
     async function navigateToResults() {
+        if (currentMode === "search") {
+            const q = dishSearchInput ? dishSearchInput.value.trim() : "";
+            if (q === "") {
+                composerForm.setAttribute("data-nudge", "true");
+                setTimeout(() => composerForm.removeAttribute("data-nudge"), 500);
+                if (dishSearchInput) dishSearchInput.focus();
+                toast("Type a dish, cuisine, or ingredient before searching.", "warning");
+                return;
+            }
+        }
+
         if (currentMode === "ingredients") {
             if (!isAuthenticated) {
                 window.location.href = "login.php?next=" + encodeURIComponent("index.php?mode=ingredients");

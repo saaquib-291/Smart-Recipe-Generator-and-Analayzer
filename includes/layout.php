@@ -61,21 +61,20 @@ function renderPageHead(string $title, ?array $currentUser = null, bool $isHomeP
         <?php endif; ?>
     ></div>
 
-    <!-- Reusable No-Matches Popover Modal -->
+    <!-- Reusable Rounded-Square No-Matches Popover Modal -->
     <div class="mpt-modal-backdrop" id="no-results-modal" role="dialog" aria-modal="true" aria-labelledby="no-results-title" hidden>
-        <div class="mpt-composer mpt-modal-card">
+        <div class="mpt-composer mpt-modal-card mpt-modal-square">
             <span class="mpt-sheen" aria-hidden="true"></span>
             <button type="button" class="mpt-modal-close" id="no-results-close" aria-label="Close no matches window">&times;</button>
-            <div style="display:flex; flex-direction:column; gap:0.75rem; padding-right:2rem;">
-                <span class="kicker-tag" data-picon="bolt">Search Notice</span>
+            <div class="mpt-modal-center">
+                <div class="mpt-pixel-x" data-picon="big-x" aria-hidden="true"></div>
                 <h2 id="no-results-title">No matches found</h2>
                 <p class="subtitle" id="no-results-message" style="margin-top:0;">
                     No recipes matched your current search or parameters.
                 </p>
-                <div style="display:flex; gap:0.65rem; flex-wrap:wrap; margin-top:0.5rem;">
-                    <button type="button" class="btn btn-primary btn-sm" id="no-results-reset" hidden>Reset parameters</button>
-                    <a href="cuisines.php" class="btn btn-secondary btn-sm">Browse all cuisines</a>
-                    <button type="button" class="btn btn-secondary btn-sm" id="no-results-dismiss">Close</button>
+                <div class="mpt-modal-actions">
+                    <button type="button" class="btn btn-primary btn-sm" id="no-results-reset" hidden>Reset filters</button>
+                    <a href="cuisines.php" class="btn btn-secondary btn-sm">Browse cuisines</a>
                 </div>
             </div>
         </div>

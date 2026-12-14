@@ -92,6 +92,7 @@
         check: "......./......#/.....#./#...#../.#.#.../..#..../.......",
         arrow: "...#.../..###../.#.#.#./#..#..#/...#.../...#.../...#...",
         down: "...#.../...#.../...#.../#..#..#/.#.#.#./..###../...#...",
+        "big-x": "#.....#/##...##/.##.##./...#.../.##.##./##...##/#.....#",
     };
 
     const reducedMotion = Boolean(
@@ -132,8 +133,9 @@
             if (el.querySelector("svg")) return;
             const name = el.getAttribute("data-picon") || "spark";
             const rows = (ICONS[name] || ICONS.spark).split("/");
+            const size = rows.length;
             const svg = document.createElementNS(ns, "svg");
-            svg.setAttribute("viewBox", "0 0 7 7");
+            svg.setAttribute("viewBox", `0 0 ${size} ${size}`);
             svg.setAttribute("class", "mpt-picon");
             svg.setAttribute("aria-hidden", "true");
             svg.setAttribute("focusable", "false");
@@ -145,7 +147,7 @@
                         rect.setAttribute("y", String(y + 0.08));
                         rect.setAttribute("width", "0.84");
                         rect.setAttribute("height", "0.84");
-                        rect.setAttribute("rx", "0.12");
+                        rect.setAttribute("rx", "0.14");
                         svg.appendChild(rect);
                     }
                 }
