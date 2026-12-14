@@ -1,6 +1,9 @@
 <?php
 /**
- * Recipe Detail Page (Mosaic Glass Edition)
+ * Recipe Detail Page
+ * - Left sticky indented dish photo stage
+ * - Right scrolling editorial floating header (boxed tags/badges + floating text & action buttons),
+ *   redesigned Ingredients panel, redesigned Instructions timeline, and horizontally scrolling Similar Dishes rail
  */
 
 declare(strict_types=1);
@@ -78,7 +81,7 @@ $recipe = hydrateRecipeRow(
     $favMap[$recipeId] ?? 0
 );
 
-// Similar Dishes
+// Similar Dishes (top 8 for smooth horizontal scrolling)
 $otherRows = $pdo->prepare(
     'SELECT r.*, COUNT(f.id) AS fav_count
      FROM recipes r
@@ -126,7 +129,7 @@ usort($similarScored, static function (array $a, array $b): int {
     $popB = $b['recipe']['views_count'] + ($b['recipe']['favorites_count'] * 5);
     return $popB <=> $popA;
 });
-$similarRecipes = array_map(static fn (array $s): array => $s['recipe'], array_slice($similarScored, 0, 4));
+$similarRecipes = array_map(static fn (array $s): array => $s['recipe'], array_slice($similarScored, 0, 8));
 
 renderPageHead($recipe['title'], $currentUser, false);
 ?>
@@ -139,156 +142,165 @@ renderPageHead($recipe['title'], $currentUser, false);
     data-authenticated="<?= $currentUser !== null ? '1' : '0' ?>"
     data-steps="<?= e(json_encode($recipe['steps'], JSON_UNESCAPED_UNICODE)) ?>"
 >
-    <article class="mpt-glass recipe-hero">
-        <img
-            src="<?= e($recipe['image_url']) ?>"
-            alt="<?= e($recipe['title']) ?>"
-            class="recipe-hero-img"
-        >
-        <div>
-            <div class="meta-row" style="margin-bottom:0.85rem;">
-                <span class="kicker-tag" data-picon="spark"><?= e($recipe['region']) ?> · <?= e($recipe['category']) ?></span>
-                <span class="meta-tag diet-<?= e($recipe['diet_type']) ?>"><?= e($recipe['diet_type']) ?></span>
-                <span class="meta-tag"><?= e($recipe['difficulty']) ?></span>
-            </div>
+    <div class="recipe-split">
+        <!-- Left Sticky Indented Photo Stage -->
+        <aside class="recipe-stage-left" aria-label="Dish preview">
+            <img
+                src="<?= e($recipe['image_url']) ?>"
+                alt="<?= e($recipe['title']) ?>"
+                class="recipe-stage-img"
+            >
+            <div class="recipe-stage-vignette" aria-hidden="true"></div>
+        </aside>
 
-            <h1><?= e($recipe['title']) ?></h1>
-            <p class="subtitle"><?= e($recipe['description']) ?></p>
-
-            <div class="meta-row" style="margin-top:1rem;">
-                <span class="meta-tag">Prep: <?= $recipe['prep_time_min'] ?> min</span>
-                <span class="meta-tag">Cook: <?= $recipe['cook_time_min'] ?> min</span>
-                <span class="meta-tag">Total: <?= $recipe['total_time_min'] ?> min</span>
-                <span class="meta-tag"><?= $recipe['calories_per_serving'] ?> kcal / serving</span>
-                <span class="meta-tag">P <?= $recipe['protein_per_serving'] ?>g</span>
-                <span class="meta-tag">C <?= $recipe['carbs_per_serving'] ?>g</span>
-                <span class="meta-tag">F <?= $recipe['fat_per_serving'] ?>g</span>
-            </div>
-
-            <div class="recipe-actions">
-                <button type="button" class="btn btn-primary" id="start-cooking-mode" data-picon="bolt">
-                    <span>Cooking Mode</span>
-                </button>
-                <button
-                    type="button"
-                    class="btn <?= $isFavorite ? 'btn-primary' : 'btn-secondary' ?>"
-                    id="favorite-toggle-btn"
-                    aria-pressed="<?= $isFavorite ? 'true' : 'false' ?>"
-                    data-picon="eye"
-                >
-                    <span><?= $isFavorite ? 'Favourited' : 'Save to Favourites' ?> (<span id="fav-count-text"><?= $recipe['favorites_count'] ?></span>)</span>
-                </button>
-                <button type="button" class="btn btn-secondary" id="share-recipe-btn" data-picon="arrow">
-                    <span>Share</span>
-                </button>
-            </div>
-            <div id="recipe-action-status" class="muted-text" style="margin-top:0.65rem;" aria-live="polite"></div>
-        </div>
-    </article>
-
-    <div class="recipe-layout">
-        <!-- Ingredients Panel -->
-        <section class="mpt-glass" aria-labelledby="ingredients-heading">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
-                <div>
-                    <span class="kicker-tag" style="margin-bottom:0.5rem;">Pantry Check</span>
-                    <h2 id="ingredients-heading" class="pixel-heading pixel-heading-left" data-pixel-lines="Ingredients" data-pixel-size="sm">
-                        <span class="sr-only">Ingredients</span>
-                    </h2>
+        <!-- Right Scrolling Content Column -->
+        <div class="recipe-scroll-right">
+            <!-- Floating Unboxed Title, Description, Boxed Badges, and Floating Action Buttons -->
+            <header class="recipe-floating-header">
+                <div class="meta-row">
+                    <span class="kicker-tag" data-picon="spark"><?= e($recipe['region']) ?> · <?= e($recipe['category']) ?></span>
+                    <span class="meta-tag diet-<?= e($recipe['diet_type']) ?>"><?= e($recipe['diet_type']) ?></span>
+                    <span class="meta-tag"><?= e($recipe['difficulty']) ?></span>
                 </div>
-                <div class="servings-control">
-                    <label for="servings-input" class="muted-text">Servings</label>
-                    <button type="button" id="servings-minus" aria-label="Decrease servings">-</button>
-                    <input type="number" id="servings-input" min="1" max="24" value="<?= $recipe['servings'] ?>">
-                    <button type="button" id="servings-plus" aria-label="Increase servings">+</button>
+
+                <h1><?= e($recipe['title']) ?></h1>
+                <p class="subtitle"><?= e($recipe['description']) ?></p>
+
+                <div class="meta-row">
+                    <span class="meta-tag">Prep: <?= $recipe['prep_time_min'] ?> min</span>
+                    <span class="meta-tag">Cook: <?= $recipe['cook_time_min'] ?> min</span>
+                    <span class="meta-tag">Total: <?= $recipe['total_time_min'] ?> min</span>
+                    <span class="meta-tag"><?= $recipe['calories_per_serving'] ?> kcal / serving</span>
+                    <span class="meta-tag">P <?= $recipe['protein_per_serving'] ?>g</span>
+                    <span class="meta-tag">C <?= $recipe['carbs_per_serving'] ?>g</span>
+                    <span class="meta-tag">F <?= $recipe['fat_per_serving'] ?>g</span>
                 </div>
-            </div>
 
-            <?php if ($currentUser === null): ?>
-                <p class="muted-text" style="margin-top:0.65rem;">
-                    <a href="login.php?next=<?= urlencode('recipe.php?id=' . $recipe['id']) ?>">Sign in</a> to mark ingredients you already have in your pantry.
-                </p>
-            <?php endif; ?>
+                <div class="recipe-floating-actions">
+                    <button type="button" class="btn btn-primary" id="start-cooking-mode" data-picon="bolt">
+                        <span>Cooking Mode</span>
+                    </button>
+                    <button
+                        type="button"
+                        class="btn <?= $isFavorite ? 'btn-primary' : 'btn-secondary' ?>"
+                        id="favorite-toggle-btn"
+                        aria-pressed="<?= $isFavorite ? 'true' : 'false' ?>"
+                        data-picon="eye"
+                    >
+                        <span><?= $isFavorite ? 'Favourited' : 'Save to Favourites' ?> (<span id="fav-count-text"><?= $recipe['favorites_count'] ?></span>)</span>
+                    </button>
+                    <button type="button" class="btn btn-secondary" id="share-recipe-btn" data-picon="arrow">
+                        <span>Share</span>
+                    </button>
+                </div>
+                <div id="recipe-action-status" class="muted-text" aria-live="polite"></div>
+            </header>
 
-            <ul class="ingredient-check-list" id="recipe-ingredients-list">
-                <?php foreach ($recipe['ingredients'] as $ing):
-                    $norm = normalizeIngredientName($ing['name']);
-                    $hasItem = $currentUser !== null && (isset($userPantrySet[$norm]) || $ing['is_staple']);
-                    $itemClass = '';
-                    $statusLabel = $ing['is_optional'] ? 'Optional' : '';
-                    if ($currentUser !== null) {
-                        if ($ing['is_staple']) {
-                            $itemClass = 'has-item';
+            <!-- Ingredients Section (Right Side) -->
+            <section class="mpt-glass recipe-panel" aria-labelledby="ingredients-heading">
+                <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:0.75rem;">
+                    <div>
+                        <span class="kicker-tag" style="margin-bottom:0.5rem;">Pantry Check</span>
+                        <h2 id="ingredients-heading" class="pixel-heading pixel-heading-left" data-pixel-lines="Ingredients" data-pixel-size="sm">
+                            <span class="sr-only">Ingredients</span>
+                        </h2>
+                    </div>
+                    <div class="servings-control">
+                        <label for="servings-input" class="muted-text">Servings</label>
+                        <button type="button" id="servings-minus" aria-label="Decrease servings">-</button>
+                        <input type="number" id="servings-input" min="1" max="24" value="<?= $recipe['servings'] ?>">
+                        <button type="button" id="servings-plus" aria-label="Increase servings">+</button>
+                    </div>
+                </div>
+
+                <?php if ($currentUser === null): ?>
+                    <p class="muted-text" style="margin-top:0.65rem;">
+                        <a href="login.php?next=<?= urlencode('recipe.php?id=' . $recipe['id']) ?>">Sign in</a> to mark ingredients you already have in your pantry.
+                    </p>
+                <?php endif; ?>
+
+                <ul class="ingredient-check-list" id="recipe-ingredients-list">
+                    <?php foreach ($recipe['ingredients'] as $ing):
+                        $norm = normalizeIngredientName($ing['name']);
+                        $hasItem = $currentUser !== null && (isset($userPantrySet[$norm]) || $ing['is_staple']);
+                        $itemClass = '';
+                        $statusLabel = $ing['is_optional'] ? 'Optional' : '';
+                        if ($currentUser !== null) {
+                            if ($ing['is_staple']) {
+                                $itemClass = 'has-item';
+                                $statusLabel = 'Staple';
+                            } elseif ($hasItem) {
+                                $itemClass = 'has-item';
+                                $statusLabel = 'You have';
+                            } else {
+                                $itemClass = $ing['is_optional'] ? '' : 'missing-item';
+                                $statusLabel = $ing['is_optional'] ? 'Optional' : 'Missing';
+                            }
+                        } elseif ($ing['is_staple']) {
                             $statusLabel = 'Staple';
-                        } elseif ($hasItem) {
-                            $itemClass = 'has-item';
-                            $statusLabel = 'You have';
-                        } else {
-                            $itemClass = $ing['is_optional'] ? '' : 'missing-item';
-                            $statusLabel = $ing['is_optional'] ? 'Optional' : 'Missing';
                         }
-                    } elseif ($ing['is_staple']) {
-                        $statusLabel = 'Staple';
-                    }
-                    ?>
-                    <li class="ingredient-check-item <?= e($itemClass) ?>">
-                        <div>
-                            <strong><?= e($ing['name']) ?></strong>
-                            <?php if ($statusLabel !== ''): ?>
-                                <span class="meta-tag" style="margin-left:0.4rem;"><?= e($statusLabel) ?></span>
-                            <?php endif; ?>
-                        </div>
-                        <span class="ing-qty" data-base-qty="<?= e((string) $ing['quantity']) ?>" data-unit="<?= e($ing['unit']) ?>">
-                            <?= e((string) (float) $ing['quantity']) ?> <?= e($ing['unit']) ?>
-                        </span>
-                    </li>
-                <?php endforeach; ?>
-            </ul>
-        </section>
+                        ?>
+                        <li class="ingredient-check-item <?= e($itemClass) ?>">
+                            <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+                                <strong><?= e($ing['name']) ?></strong>
+                                <?php if ($statusLabel !== ''): ?>
+                                    <span class="meta-tag"><?= e($statusLabel) ?></span>
+                                <?php endif; ?>
+                            </div>
+                            <span class="ing-qty" data-base-qty="<?= e((string) $ing['quantity']) ?>" data-unit="<?= e($ing['unit']) ?>">
+                                <?= e((string) (float) $ing['quantity']) ?> <?= e($ing['unit']) ?>
+                            </span>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            </section>
 
-        <!-- Steps Panel -->
-        <section class="mpt-glass" aria-labelledby="steps-heading">
-            <span class="kicker-tag" style="margin-bottom:0.5rem;">Method</span>
-            <h2 id="steps-heading" class="pixel-heading pixel-heading-left" data-pixel-lines="Instructions" data-pixel-size="sm">
-                <span class="sr-only">Instructions</span>
-            </h2>
-            <ol class="steps-list" id="recipe-steps-list">
-                <?php foreach ($recipe['steps'] as $step):
-                    $secs = $step['timer_seconds'];
-                    ?>
-                    <li class="step-card" data-step-number="<?= (int) $step['step_number'] ?>" data-timer-seconds="<?= $secs !== null ? (int) $secs : '' ?>">
-                        <div class="step-head">
-                            <span class="step-num">Step <?= str_pad((string) $step['step_number'], 2, '0', STR_PAD_LEFT) ?></span>
-                            <?php if ($secs !== null && $secs > 0):
-                                $mins = intdiv((int) $secs, 60);
-                                $rem = (int) $secs % 60;
-                                $formatted = sprintf('%02d:%02d', $mins, $rem);
-                                ?>
-                                <div class="timer-box" data-duration="<?= (int) $secs ?>">
-                                    <span class="timer-readout"><?= e($formatted) ?></span>
-                                    <button type="button" class="btn btn-secondary btn-sm timer-toggle">Start</button>
-                                    <button type="button" class="btn btn-secondary btn-sm timer-reset">Reset</button>
-                                </div>
-                            <?php endif; ?>
-                        </div>
-                        <p><?= e($step['instruction']) ?></p>
-                    </li>
-                <?php endforeach; ?>
-            </ol>
-        </section>
+            <!-- Instructions Section (Right Side) -->
+            <section class="mpt-glass recipe-panel" aria-labelledby="steps-heading">
+                <span class="kicker-tag" style="margin-bottom:0.5rem;">Method</span>
+                <h2 id="steps-heading" class="pixel-heading pixel-heading-left" data-pixel-lines="Instructions" data-pixel-size="sm">
+                    <span class="sr-only">Instructions</span>
+                </h2>
+                <ol class="steps-list" id="recipe-steps-list">
+                    <?php foreach ($recipe['steps'] as $step):
+                        $secs = $step['timer_seconds'];
+                        ?>
+                        <li class="step-card" data-step-number="<?= (int) $step['step_number'] ?>" data-timer-seconds="<?= $secs !== null ? (int) $secs : '' ?>">
+                            <div class="step-head">
+                                <span class="step-num">Step <?= str_pad((string) $step['step_number'], 2, '0', STR_PAD_LEFT) ?></span>
+                                <?php if ($secs !== null && $secs > 0):
+                                    $mins = intdiv((int) $secs, 60);
+                                    $rem = (int) $secs % 60;
+                                    $formatted = sprintf('%02d:%02d', $mins, $rem);
+                                    ?>
+                                    <div class="timer-box" data-duration="<?= (int) $secs ?>">
+                                        <span class="timer-readout"><?= e($formatted) ?></span>
+                                        <button type="button" class="btn btn-secondary btn-sm timer-toggle">Start</button>
+                                        <button type="button" class="btn btn-secondary btn-sm timer-reset">Reset</button>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+                            <p><?= e($step['instruction']) ?></p>
+                        </li>
+                    <?php endforeach; ?>
+                </ol>
+            </section>
+        </div>
     </div>
 
-    <!-- Similar Dishes -->
+    <!-- Horizontally Scrolling Similar Dishes -->
     <?php if (!empty($similarRecipes)): ?>
         <section class="discover-section" aria-labelledby="similar-heading">
-            <div class="mpt-sec-head" style="margin-bottom:1.25rem;">
-                <span class="kicker-tag" data-picon="spark">Recommendations</span>
-                <h2 id="similar-heading" class="pixel-heading" data-pixel-lines="Similar Dishes" data-pixel-size="sm">
-                    <span class="sr-only">Similar Dishes</span>
-                </h2>
-                <p class="mpt-lede">More dishes sharing this region, diet type, or key ingredients.</p>
+            <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:1rem;">
+                <div>
+                    <span class="kicker-tag" data-picon="spark" style="margin-bottom:0.5rem;">Recommendations</span>
+                    <h2 id="similar-heading" class="pixel-heading pixel-heading-left" data-pixel-lines="Similar Dishes" data-pixel-size="sm">
+                        <span class="sr-only">Similar Dishes</span>
+                    </h2>
+                </div>
+                <span class="muted-text">Scroll horizontally to explore</span>
             </div>
-            <div class="recipe-grid">
+            <div class="similar-rail" role="region" aria-label="Similar dishes">
                 <?php foreach ($similarRecipes as $sim): ?>
                     <article class="recipe-card">
                         <a href="recipe.php?id=<?= $sim['id'] ?>" tabindex="-1">
