@@ -3,7 +3,7 @@
  */
 
 (function () {
-    const { escapeHtml, fetchJson } = window.SRG;
+    const { escapeHtml, fetchJson, showNoResultsModal } = window.SRG;
 
     const app = document.getElementById("cuisines-app");
     if (!app) return;
@@ -127,6 +127,16 @@
 
             if (recipes.length === 0) {
                 selectedGrid.innerHTML = `<div class="state-box" style="grid-column:1/-1;">No ${escapeHtml(activeRegion)} dishes match those diet/category filters.</div>`;
+                showNoResultsModal({
+                    title: "No matches found",
+                    message: `No ${activeRegion} dishes matched your selected diet or category filters.`,
+                    onReset: () => {
+                        dietSelect.value = "all";
+                        categorySelect.value = "all";
+                        syncQuickDietChips();
+                        loadSelectedCuisineDishes();
+                    },
+                });
                 return;
             }
 

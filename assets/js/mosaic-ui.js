@@ -628,19 +628,23 @@ void main(){
         });
     }
 
-    // Animated typing placeholder inside the Home composer
+    // Animated typing placeholder inside the Home composer using actual catalog dish titles
     function initTypingPlaceholder() {
         const searchInput = document.getElementById("dish-search-input");
         const typingEl = document.getElementById("composer-typing-ph");
         const typingTextEl = document.getElementById("composer-typing-text");
         if (!searchInput || !typingEl || !typingTextEl) return;
 
-        const examples = [
-            "Garlic tomato pasta under 30 minutes...",
-            "Spicy Indian curry with paneer or potatoes...",
-            "High-protein chicken dinner, dairy-free...",
-            "Quick Japanese or Thai stir-fry...",
-        ];
+        let examples = [];
+        try {
+            const parsed = JSON.parse(searchInput.getAttribute("data-typing-samples") || "[]");
+            if (Array.isArray(parsed)) {
+                examples = parsed.filter((s) => typeof s === "string" && s.trim() !== "");
+            }
+        } catch (_) {}
+        if (examples.length === 0) {
+            examples = ["Palak Paneer Skillet", "Garlic Tomato Pasta", "Classic Masala Omelette", "Vegetable Fried Rice"];
+        }
 
         function syncVisibility() {
             const hide = searchInput.value.length > 0 || document.activeElement === searchInput;

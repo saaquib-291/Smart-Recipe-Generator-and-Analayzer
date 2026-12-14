@@ -42,6 +42,9 @@ $regions = $pdo->query(
 $categories = $pdo->query(
     'SELECT DISTINCT category FROM recipes ORDER BY category ASC'
 )->fetchAll(PDO::FETCH_COLUMN);
+$sampleDishTitles = $pdo->query(
+    'SELECT title FROM recipes ORDER BY views_count DESC, id ASC LIMIT 8'
+)->fetchAll(PDO::FETCH_COLUMN);
 
 renderPageHead('Home', $currentUser, true);
 ?>
@@ -78,6 +81,7 @@ renderPageHead('Home', $currentUser, true);
                             type="search"
                             id="dish-search-input"
                             class="mpt-input"
+                            data-typing-samples="<?= e(json_encode(array_values($sampleDishTitles), JSON_UNESCAPED_UNICODE)) ?>"
                             role="combobox"
                             aria-expanded="false"
                             aria-autocomplete="list"

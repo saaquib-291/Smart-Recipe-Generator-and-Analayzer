@@ -191,11 +191,62 @@
         } catch (_) {}
     }
 
+    // No-Matches Popover Modal
+    const noResultsModal = document.getElementById("no-results-modal");
+    const noResultsTitle = document.getElementById("no-results-title");
+    const noResultsMessage = document.getElementById("no-results-message");
+    const noResultsClose = document.getElementById("no-results-close");
+    const noResultsDismiss = document.getElementById("no-results-dismiss");
+    const noResultsReset = document.getElementById("no-results-reset");
+    let currentResetHandler = null;
+
+    function hideNoResultsModal() {
+        if (!noResultsModal) return;
+        noResultsModal.hidden = true;
+        currentResetHandler = null;
+    }
+
+    function showNoResultsModal(options = {}) {
+        if (!noResultsModal) return;
+        if (noResultsTitle) {
+            noResultsTitle.textContent = options.title || "No matches found";
+        }
+        if (noResultsMessage) {
+            noResultsMessage.textContent = options.message || "No recipes matched your current search or parameters.";
+        }
+        currentResetHandler = typeof options.onReset === "function" ? options.onReset : null;
+        if (noResultsReset) {
+            noResultsReset.hidden = !currentResetHandler;
+        }
+        noResultsModal.hidden = false;
+        if (noResultsClose) noResultsClose.focus();
+    }
+
+    if (noResultsClose) noResultsClose.addEventListener("click", hideNoResultsModal);
+    if (noResultsDismiss) noResultsDismiss.addEventListener("click", hideNoResultsModal);
+    if (noResultsReset) {
+        noResultsReset.addEventListener("click", function () {
+            const fn = currentResetHandler;
+            hideNoResultsModal();
+            if (fn) fn();
+        });
+    }
+    if (noResultsModal) {
+        noResultsModal.addEventListener("click", function (e) {
+            if (e.target === noResultsModal) hideNoResultsModal();
+        });
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape" && !noResultsModal.hidden) hideNoResultsModal();
+        });
+    }
+
     window.SRG = window.SRG || {};
     window.SRG.setThemeMode = setThemeMode;
     window.SRG.setThemeAccent = setThemeAccent;
     window.SRG.escapeHtml = escapeHtml;
     window.SRG.toast = showToast;
+    window.SRG.showNoResultsModal = showNoResultsModal;
+    window.SRG.hideNoResultsModal = hideNoResultsModal;
 
     window.SRG.getCsrfToken = function () {
         const meta = document.querySelector('meta[name="csrf-token"]');

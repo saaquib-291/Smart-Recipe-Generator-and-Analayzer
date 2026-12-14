@@ -7,7 +7,7 @@
  */
 
 (function () {
-    const { escapeHtml, fetchJson, toast } = window.SRG;
+    const { escapeHtml, fetchJson, toast, showNoResultsModal } = window.SRG;
 
     const appEl = document.getElementById("home-app");
     if (!appEl) return;
@@ -87,7 +87,21 @@
         }
     }
 
-    function navigateToResults() {
+    function resetAllParameters() {
+        if (dishSearchInput) dishSearchInput.value = "";
+        filterDiet.value = "all";
+        filterTime.value = "0";
+        filterDifficulty.value = "all";
+        filterRegion.value = "all";
+        if (filterCategory) filterCategory.value = "all";
+        if (filterTag) filterTag.value = "all";
+        if (filterAllergen) filterAllergen.value = "none";
+        if (filterMaxMissing) filterMaxMissing.value = "-1";
+        if (filterSort) filterSort.value = "smart";
+        updateFilterBadge();
+    }
+
+    async function navigateToResults() {
         if (currentMode === "ingredients") {
             if (!isAuthenticated) {
                 window.location.href = "login.php?next=" + encodeURIComponent("index.php?mode=ingredients");
@@ -114,12 +128,54 @@
             sort: f.sort,
         });
 
-        if (currentMode === "search") {
-            const q = dishSearchInput ? dishSearchInput.value.trim() : "";
-            if (q) params.set("q", q);
-        } else {
-            params.set("ingredients", Array.from(selectedIngredients).join(","));
-            params.set("max_missing", f.max_missing);
+        try {
+            if (currentMode === "search") {
+                const q = dishSearchInput ? dishSearchInput.value.trim() : "";
+                if (q) params.set("q", q);
+                const checkParams = new URLSearchParams(params);
+                checkParams.set("limit", "1");
+                const check = await fetchJson(`api/recipes.php?${checkParams.toString()}`);
+                if (Number(check.total_matching ?? (check.recipes || []).length) === 0) {
+                    showNoResultsModal({
+                        title: "No matches found",
+                        message: q
+                            ? `No recipes matched "${q}" with your selected parameters.`
+                            : "No recipes matched your selected parameters.",
+                        onReset: resetAllParameters,
+                    });
+                    return;
+                }
+            } else {
+                const picked = Array.from(selectedIngredients);
+                params.set("ingredients", picked.join(","));
+                params.set("max_missing", f.max_missing);
+                const check = await fetchJson("api/generate.php", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        ingredients: picked,
+                        diet: f.diet,
+                        max_time: Number(f.max_time),
+                        difficulty: f.difficulty,
+                        region: f.region,
+                        category: f.category,
+                        tag: f.tag,
+                        exclude_allergen: f.exclude_allergen,
+                        max_missing: Number(f.max_missing),
+                        sort: f.sort,
+                        limit: 1,
+                    }),
+                });
+                if ((check.matches || []).length === 0) {
+                    showNoResultsModal({
+                        title: "No matches found",
+                        message: "No recipes matched those selected ingredients and parameters.",
+                        onReset: resetAllParameters,
+                    });
+                    return;
+                }
+            }
+        } catch (_) {
+            // proceed to results page on transient error
         }
 
         window.location.href = `results.php?${params.toString()}`;

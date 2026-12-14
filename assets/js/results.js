@@ -5,7 +5,7 @@
  */
 
 (function () {
-    const { escapeHtml, fetchJson } = window.SRG;
+    const { escapeHtml, fetchJson, showNoResultsModal } = window.SRG;
 
     const appEl = document.getElementById("results-app");
     if (!appEl) return;
@@ -155,6 +155,21 @@
         window.history.replaceState({}, "", url.toString());
     }
 
+    function resetParameters() {
+        if (searchInput) searchInput.value = "";
+        filterDiet.value = "all";
+        filterTime.value = "0";
+        filterDifficulty.value = "all";
+        filterRegion.value = "all";
+        filterCategory.value = "all";
+        filterTag.value = "all";
+        filterAllergen.value = "none";
+        filterSort.value = "smart";
+        if (filterMaxMissing) filterMaxMissing.value = "-1";
+        if (currentMode === "search") runSearch();
+        else runIngredients();
+    }
+
     function setLoading(msg) {
         resultsSummary.textContent = msg;
         resultsGrid.innerHTML = `<div class="state-box" style="grid-column:1/-1;"><span class="loading-pulse"></span>${escapeHtml(msg)}</div>`;
@@ -193,6 +208,11 @@
             if (!append && recipes.length === 0) {
                 resultsSummary.textContent = "0 dishes found";
                 resultsGrid.innerHTML = `<div class="state-box" style="grid-column:1/-1;">No dishes match your search and parameters. Try loosening your filters.</div>`;
+                showNoResultsModal({
+                    title: "No matches found",
+                    message: "No dishes matched your current search or filter parameters.",
+                    onReset: resetParameters,
+                });
                 return;
             }
 
@@ -246,6 +266,11 @@
             if (matches.length === 0) {
                 resultsSummary.textContent = "0 matching dishes";
                 resultsGrid.innerHTML = `<div class="state-box" style="grid-column:1/-1;">No recipes match those selected ingredients and parameters.</div>`;
+                showNoResultsModal({
+                    title: "No matches found",
+                    message: "No recipes matched those selected ingredients and filter parameters.",
+                    onReset: resetParameters,
+                });
                 return;
             }
 

@@ -740,6 +740,56 @@ html[data-theme="light"] .pixel-stack {
     color: var(--success);
 }
 
+/* No-Matches Popover Modal */
+.mpt-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+    display: grid;
+    place-items: center;
+    padding: 1.25rem;
+    background: rgba(5, 5, 6, 0.62);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    animation: fadeSlideIn 160ms ease-out;
+}
+
+html[data-theme="light"] .mpt-modal-backdrop {
+    background: rgba(15, 23, 42, 0.28);
+}
+
+.mpt-modal-backdrop[hidden] {
+    display: none;
+}
+
+.mpt-modal-card {
+    width: min(480px, 100%);
+    padding: 1.65rem 1.75rem;
+}
+
+.mpt-modal-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-muted);
+    color: var(--text);
+    font-size: 1.25rem;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background var(--transition), border-color var(--transition);
+}
+
+.mpt-modal-close:hover {
+    background: var(--surface-hover);
+    border-color: var(--border-strong);
+}
+
 /* Smoked Liquid-Glass Cards, Section Heads & Typography */
 .card,
 .composer-card,

@@ -1,6 +1,6 @@
 <?php
 /**
- * Shared HTML Head, Theme Pre-loader, Home-only Mosaic Backdrop, Floating Chrome, Toast Region & Pixel Footer
+ * Shared HTML Head, Theme Pre-loader, Home-only Mosaic Backdrop & Footer, Floating Chrome, Toast & Modal Regions
  */
 
 declare(strict_types=1);
@@ -10,6 +10,7 @@ require_once __DIR__ . '/auth.php';
 
 function renderPageHead(string $title, ?array $currentUser = null, bool $isHomePage = false): void
 {
+    $GLOBALS['srg_is_home_page'] = $isHomePage;
     $token = csrfToken();
     $flash = consumeFlash();
     ?>
@@ -59,12 +60,34 @@ function renderPageHead(string $title, ?array $currentUser = null, bool $isHomeP
         ], JSON_UNESCAPED_UNICODE)) ?>"
         <?php endif; ?>
     ></div>
+
+    <!-- Reusable No-Matches Popover Modal -->
+    <div class="mpt-modal-backdrop" id="no-results-modal" role="dialog" aria-modal="true" aria-labelledby="no-results-title" hidden>
+        <div class="mpt-composer mpt-modal-card">
+            <span class="mpt-sheen" aria-hidden="true"></span>
+            <button type="button" class="mpt-modal-close" id="no-results-close" aria-label="Close no matches window">&times;</button>
+            <div style="display:flex; flex-direction:column; gap:0.75rem; padding-right:2rem;">
+                <span class="kicker-tag" data-picon="bolt">Search Notice</span>
+                <h2 id="no-results-title">No matches found</h2>
+                <p class="subtitle" id="no-results-message" style="margin-top:0;">
+                    No recipes matched your current search or parameters.
+                </p>
+                <div style="display:flex; gap:0.65rem; flex-wrap:wrap; margin-top:0.5rem;">
+                    <button type="button" class="btn btn-primary btn-sm" id="no-results-reset" hidden>Reset parameters</button>
+                    <a href="cuisines.php" class="btn btn-secondary btn-sm">Browse all cuisines</a>
+                    <button type="button" class="btn btn-secondary btn-sm" id="no-results-dismiss">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
     <?php
 }
 
 function renderPageFoot(array $scripts = []): void
 {
-    ?>
+    $isHome = !empty($GLOBALS['srg_is_home_page']);
+    if ($isHome):
+        ?>
     <footer class="mpt-foot">
         <div class="mpt-foot-mark-wrap">
             <div class="mpt-foot-mark" data-pixel-lines="SmartRecipe" data-pixel-reveal="foot" aria-hidden="true"></div>
@@ -87,6 +110,9 @@ function renderPageFoot(array $scripts = []): void
             </div>
         </div>
     </footer>
+        <?php
+    endif;
+    ?>
     <script src="assets/js/nav.js"></script>
     <script src="assets/js/mosaic-ui.js"></script>
     <?php foreach ($scripts as $src): ?>
